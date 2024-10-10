@@ -2,16 +2,16 @@ package cmd
 
 import (
 	"fmt"
+	"os"
+
+	"github.com/melbahja/goph"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
-	"golang.org/x/crypto/ssh"
-	"os"
-	"time"
 )
 
 var serverIP string
-var serverPort string
+var serverPort uint32
 var username string
 var password string
 var timeout int
@@ -34,7 +34,6 @@ Alternatively you can use --ip/-ip, --port/-port, --user/-u to connect.`,
 
 func init() {
 	rootCmd.AddCommand(connectCmd)
-	// Here you will define your flags and configuration settings.
 
 	// Initialize viper to read from config file
 	viper.SetConfigName("config") // Config file name without extension
@@ -55,10 +54,10 @@ func init() {
 	viper.SetDefault("server.timeout", 5)
 
 	// Add flags for the connect command
-	pflag.StringVarP(&serverIP, "ip", "i", viper.GetString("server.ip"), "IP address of the remote SSH server")
-	pflag.StringVarP(&serverPort, "port", "p", viper.GetString("server.port"), "SSH port of the remote server")
+	pflag.StringVarP(&serverIP, "address", "a", viper.GetString("server.ip"), "IP address of the remote SSH server")
+	pflag.Uint32VarP(&serverPort, "port", "p", viper.GetUint32("server.port"), "SSH port of the remote server")
 	pflag.StringVarP(&username, "user", "u", viper.GetString("server.user"), "Username for SSH login")
-	pflag.StringVarP(&password, "pass", "P", "", "Password for SSH login (use with caution)")
+	pflag.StringVarP(&password, "password", "P", "", "Password for SSH login")
 	pflag.IntVarP(&timeout, "timeout", "d", viper.GetInt("server.timeout"), "Timeout duration (in seconds) for the SSH connection")
 
 	// Bind flags to the command
@@ -66,42 +65,19 @@ func init() {
 }
 
 func runConnect() error {
-	/*test command to ping google
-	command := exec.Command("ping", "8.8.8.8")
 
-	// Connect the command's output to the current process's stdout and stderr
-	command.Stdout = os.Stdout
-	command.Stderr = os.Stderr
-	command.Stdin = os.Stdin // Allow interactive input if needed
-
-	// Run the command
-	return command.Run()*/
-
-	// Set up SSH client configuration
-	address := fmt.Sprintf("%s:%s", serverIP, serverPort)
-	config := &ssh.ClientConfig{
-		User: username,
-		Auth: []ssh.AuthMethod{
-			ssh.Password(password),
-		},
-		HostKeyCallback: ssh.InsecureIgnoreHostKey(), // Insecure for simplicity, don't use in production!
-		Timeout:         time.Duration(timeout) * time.Second,
-	}
-
-	// Attempt to establish an SSH connection
-	conn, err := ssh.Dial("tcp", address, config)
+	client, err := goph.New(username, serverIP, goph.KeyboardInteractive(password))
 	if err != nil {
-		return fmt.Errorf("failed to connect to %s via SSH: %v", address, err)
+		return err
 	}
 
-	fmt.Printf("Successfully connected to %s via SSH\n", address)
-	defer func(conn *ssh.Client) {
-		err := conn.Close()
-		if err != nil {
-			fmt.Printf("Error closing SSH connection: %v", err)
-		}
-	}(conn)
+	fmt.Printf("Connected to %s@%s\n", client.Config.User, client.Config.Addr)
 
-	// If everything is successful, return nil
+	out, err := client.Run("ls -la")
+	if err != nil {
+		return err
+	}
+
+	fmt.Println(string(out))
 	return nil
 }

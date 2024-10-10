@@ -1,5 +1,4 @@
 server:
-  ip: "127.0.0.1"
-  port: "22"
-  user: "mine"
-  timeout: 15
+  ip: "37.48.73.150"
+  password: "Welcome-01-SUE"
+  user: "SUE"
