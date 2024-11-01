@@ -78,7 +78,7 @@ func runConnect() error {
 
 	fmt.Printf("Connected to %s@%s\n", client.Config.User, client.Config.Addr)
 
-	steprunner.ParseSteps()
+	steprunner.ParseSteps(client)
 
 	// fmt.Println(string(out))
 	return nil

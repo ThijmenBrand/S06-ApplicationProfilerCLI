@@ -1,0 +1,7 @@
+---
+os: Linux
+
+steps:
+  - name: "test"
+    builtin.steps.cat:
+      file: /etc/os-release
