@@ -8,6 +8,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
+
+	"sue.com/application-profiler/steprunner"
 )
 
 var serverIP string
@@ -65,19 +67,19 @@ func init() {
 }
 
 func runConnect() error {
+	user := viper.GetString("server.user")
+	ip := viper.GetString("server.ip")
+	password := viper.GetString("server.password")
 
-	client, err := goph.New(username, serverIP, goph.KeyboardInteractive(password))
+	client, err := goph.New(user, ip, goph.KeyboardInteractive(password))
 	if err != nil {
 		return err
 	}
 
 	fmt.Printf("Connected to %s@%s\n", client.Config.User, client.Config.Addr)
 
-	out, err := client.Run("ls -la")
-	if err != nil {
-		return err
-	}
+	steprunner.ParseSteps()
 
-	fmt.Println(string(out))
+	// fmt.Println(string(out))
 	return nil
 }
