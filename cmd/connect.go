@@ -56,13 +56,15 @@ func init() {
 	viper.SetDefault("server.timeout", 5)
 	//ssh path
 	viper.SetDefault("server.privateKey", "~/.ssh/id_rsa")
+	//name of environment variable containing password for VM
+	viper.SetDefault("env.password", "VM-password")
 
 	//command flags
 	pflag.StringVarP(&serverIP, "address", "a", viper.GetString("server.ip"), "IP address of the remote SSH server")
 	pflag.Uint32VarP(&serverPort, "port", "p", viper.GetUint32("server.port"), "SSH port of the remote server")
 	pflag.StringVarP(&username, "user", "u", viper.GetString("server.user"), "Username for SSH login")
 	//password flag
-	pflag.StringVarP(&password, "password", "P", "", "Password for SSH login")
+	pflag.StringVarP(&password, "password", "P", os.Getenv(viper.GetString("env.password")), "Password for SSH login")
 	//ssh path flag
 	pflag.StringVarP(&privateKeyPath, "key", "k", viper.GetString("server.privateKey"), "Path to SSH private key file")
 	pflag.IntVarP(&timeout, "timeout", "d", viper.GetInt("server.timeout"), "Timeout duration (in seconds) for the SSH connection")
@@ -92,19 +94,36 @@ func runConnect() error {
 	//debug fmt.Printf("Using private key: %s\n", expandedKeyPath)
 
 	//ssh key
-	auth, err := goph.Key(expandedKeyPath, "") // Provide an empty string for no passphrase
+	key, err := goph.Key(expandedKeyPath, "") // Provide an empty string for no passphrase
 	if err != nil {
 		return fmt.Errorf("failed to create key authentication: %w", err)
 	}
 
-	//ssh client using key (not password)
-	client, err := goph.New(username, serverIP, auth)
+	//password
+	pwd := goph.Password(password)
+
+	authMethods := []goph.Auth{
+		key, // SSH key authentication
+		pwd, // Password authentication as fallback
+	}
+
+	var client *goph.Client
+	for _, auth := range authMethods {
+		//try key first then password
+		client, err = goph.New(username, serverIP, auth)
+		if err == nil {
+			fmt.Println("connected successfully")
+			break
+		}
+		fmt.Printf("authentication method failed: %v", err)
+	}
+
 	if err != nil {
 		return err
 	}
+	defer client.Close()
 
-	fmt.Printf("Connected to %s@%s\n", client.Config.User, client.Config.Addr)
-
+	//run ls -la
 	out, err := client.Run("ls -la")
 	if err != nil {
 		return err
