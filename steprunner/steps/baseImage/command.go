@@ -22,7 +22,12 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 		return "", err
 	}
 
-	command, err := BuildCommand(baseImageArgs.Language)
+	languageConfig, err := configuration.GetLanguageConfig(baseImageArgs.Language)
+	if err != nil {
+		return "", fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
+	}
+
+	command, err := BuildCommand(languageConfig)
 	if err != nil {
 		return "", err
 	}
@@ -31,23 +36,23 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	//TODO: use fallback version if version is not found
+	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
+	if err != nil {
+		return "", fmt.Errorf("could not find version in output")
+	}
 
-	fmt.Println(output)
+	fmt.Printf("%s version: %s\n", languageConfig.Language, version)
 
 	return "", nil
 }
 
-func BuildCommand(language string) (string, error) {
+func BuildCommand(langConf configuration.LanguageConfig) (string, error) {
 	builder := commandbuilder.GetCommandBuilder()
-	builder.SetCommandName(language + " base image")
+	builder.SetCommandName(langConf.Language + " base image")
 
-	languageConfig, err := configuration.GetLanguageConfig(language)
-	if err != nil {
-		return "", fmt.Errorf("could not get language config for %s", language)
-	}
-
-	builder.SetCommand(language)
-	builder.AddParameter(languageConfig.VersionFlag)
+	builder.SetCommand(langConf.Language)
+	builder.AddParameter(langConf.VersionFlag)
 
 	return builder.Build(), nil
 }

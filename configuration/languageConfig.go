@@ -9,6 +9,7 @@ import (
 type LanguageConfig struct {
 	Language          string `yaml:"language"`
 	VersionFlag       string `yaml:"version_flag"`
+	VersionRegex      string `yaml:"version_regex"`
 	BaseImageProvider string `yaml:"base_image_provider"`
 }
 
