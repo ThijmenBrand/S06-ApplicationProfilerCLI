@@ -2,28 +2,15 @@ package steprunner
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/melbahja/goph"
-	"gopkg.in/yaml.v3"
 	"sue.com/application-profiler/steprunner/steps"
+	"sue.com/application-profiler/utils"
 )
-
-func ParseYamlFile(filePath string, stepFile *steps.StepFile) {
-	yamlFile, err := os.ReadFile(filePath)
-	if err != nil {
-		panic("Could not read file on path: " + filePath)
-	}
-
-	err = yaml.Unmarshal(yamlFile, stepFile)
-	if err != nil {
-		panic("Could not parse yaml")
-	}
-}
 
 func ParseSteps(client *goph.Client) {
 	var stepFile steps.StepFile
-	ParseYamlFile("ubuntu.yml", &stepFile)
+	utils.ParseYamlFromFile("ubuntu.yml", &stepFile)
 
 	for _, step := range stepFile.Steps {
 		err := RunStep(step, client)

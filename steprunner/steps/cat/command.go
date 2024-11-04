@@ -5,6 +5,7 @@ import (
 
 	"github.com/melbahja/goph"
 	"sue.com/application-profiler/commands"
+	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/utils"
 )
 
@@ -19,7 +20,8 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 		return "", err
 	}
 
-	output, err := commands.RunCommand(client, "cat "+catArgs.File)
+	command := BuildCatCommand(catArgs.File)
+	output, err := commands.RunCommand(client, command)
 	if err != nil {
 		return "", err
 	}
@@ -27,4 +29,11 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 	fmt.Println(output)
 
 	return "", nil
+}
+
+func BuildCatCommand(file string) string {
+	commandBuilder := commandbuilder.GetCommandBuilder()
+	commandBuilder.SetCommand("cat")
+	commandBuilder.AddParameter(file)
+	return commandBuilder.Build()
 }
