@@ -3,7 +3,6 @@ package cat
 import (
 	"fmt"
 
-	"github.com/melbahja/goph"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/utils"
@@ -13,7 +12,7 @@ type CatStepFormat struct {
 	File string
 }
 
-func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
+func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	catArgs := &CatStepFormat{}
 	err := utils.FillStruct(args, catArgs)
 	if err != nil {
@@ -21,7 +20,7 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 	}
 
 	command := BuildCatCommand(catArgs.File)
-	output, err := commands.RunCommand(client, command)
+	output, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
 	}

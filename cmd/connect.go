@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 
+	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/steprunner"
 )
 
@@ -110,10 +111,11 @@ func runConnect() error {
 		pwd, // Password authentication as fallback
 	}
 
-	var client *goph.Client
+	var sudoClient commands.SudoClient
+	sudoClient.SetPassword(password)
 	for _, auth := range authMethods {
 		//try key first then password
-		client, err = goph.New(username, serverIP, auth)
+		sudoClient.Client, err = goph.New(username, serverIP, auth)
 		if err == nil {
 			fmt.Println("connected successfully")
 			break
@@ -129,9 +131,9 @@ func runConnect() error {
 		if err != nil {
 			fmt.Println(err)
 		}
-	}(client)
+	}(sudoClient.Client)
 
-	steprunner.ParseSteps(client)
+	steprunner.ParseSteps(sudoClient)
 
 	return nil
 }

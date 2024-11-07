@@ -3,7 +3,6 @@ package base_image
 import (
 	"fmt"
 
-	"github.com/melbahja/goph"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/configuration"
@@ -15,7 +14,7 @@ type BaseImageParams struct {
 	Test     map[string]string
 }
 
-func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
+func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := utils.FillStruct(args, baseImageArgs)
 	if err != nil {
@@ -27,7 +26,7 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 		return "", err
 	}
 
-	output, err := commands.RunCommand(client, command)
+	output, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
 	}
