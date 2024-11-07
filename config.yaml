@@ -3,5 +3,6 @@ server:
   password: "Welcome-01-SUE" #might be redundant if we read passwords from ENV.
   user: "SUE"
   privateKey: "~/.ssh/id_rsa"
+  keyPhrase: ""
 env:
   password: "VM-password"

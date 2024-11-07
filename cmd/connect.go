@@ -16,6 +16,7 @@ var serverPort uint32
 var username string
 var password string       // could be redundant
 var privateKeyPath string //ssh key path
+var privateKeyPhrase string
 var timeout int
 
 // connectCmd represents the connect command
@@ -56,6 +57,7 @@ func init() {
 	viper.SetDefault("server.timeout", 5)
 	//ssh path
 	viper.SetDefault("server.privateKey", "~/.ssh/id_rsa")
+	viper.SetDefault("server.keyPhrase", "")
 	//name of environment variable containing password for VM
 	viper.SetDefault("env.password", "VM-password")
 
@@ -67,6 +69,7 @@ func init() {
 	pflag.StringVarP(&password, "password", "P", os.Getenv(viper.GetString("env.password")), "Password for SSH login")
 	//ssh path flag
 	pflag.StringVarP(&privateKeyPath, "key", "k", viper.GetString("server.privateKey"), "Path to SSH private key file")
+	pflag.StringVarP(&privateKeyPhrase, "phrase", "f", viper.GetString(""), "Phrase for SSH key")
 	pflag.IntVarP(&timeout, "timeout", "d", viper.GetInt("server.timeout"), "Timeout duration (in seconds) for the SSH connection")
 
 	// Bind flags to the command
@@ -91,10 +94,8 @@ func runConnect() error {
 		return fmt.Errorf("failed to get absolute path: %w", err)
 	}
 
-	//debug fmt.Printf("Using private key: %s\n", expandedKeyPath)
-
 	//ssh key
-	key, err := goph.Key(expandedKeyPath, "") // Provide an empty string for no passphrase
+	key, err := goph.Key(expandedKeyPath, privateKeyPhrase) // Provide an empty string for no passphrase
 	if err != nil {
 		return fmt.Errorf("failed to create key authentication: %w", err)
 	}
@@ -121,7 +122,12 @@ func runConnect() error {
 	if err != nil {
 		return err
 	}
-	defer client.Close()
+	defer func(client *goph.Client) {
+		err := client.Close()
+		if err != nil {
+			fmt.Println(err)
+		}
+	}(client)
 
 	//run ls -la
 	out, err := client.Run("ls -la")
