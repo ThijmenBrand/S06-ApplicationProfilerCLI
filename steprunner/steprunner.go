@@ -9,14 +9,14 @@ import (
 	"sue.com/application-profiler/utils"
 )
 
-func ParseSteps(sudoClient commands.SudoClient) {
+func ParseSteps(client commands.SudoClient) {
 	var stepFile steps.StepFile
 	utils.ParseYamlFromFile("configuration/steps/linux.yml", &stepFile)
 
 	var stepOutput []*steps.StepOutput
 
 	for _, step := range stepFile.Steps {
-		err := RunStep(step, sudoClient)
+		output, err := RunStep(step, client)
 		if err != nil {
 			fmt.Println(err)
 		}
@@ -27,7 +27,7 @@ func ParseSteps(sudoClient commands.SudoClient) {
 	docker.BuildImage(stepOutput)
 }
 
-func RunStep(step steps.BaseStepDefinition, sudoClient commands.SudoClient) (*steps.StepOutput, error) {
+func RunStep(step steps.BaseStepDefinition, client commands.SudoClient) (*steps.StepOutput, error) {
 	var config map[string]interface{}
 	utils.ParseYamlFromFile("config.yaml", &config)
 
@@ -37,7 +37,7 @@ func RunStep(step steps.BaseStepDefinition, sudoClient commands.SudoClient) (*st
 			return nil, fmt.Errorf("could not parse step")
 		}
 
-		_, err := steps.RunBuiltinCommand(stepType, vars, config, sudoClient)
+		output, err := steps.RunBuiltinCommand(stepType, vars, config, client)
 		if err != nil {
 			return nil, err
 		}

@@ -20,7 +20,7 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.base_image": base_image.Execute,
 }
 
-func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
 	err := SubstituteVariables(vars, config)
 	if err != nil {
 		return nil, err
