@@ -1,8 +1,6 @@
 package cat
 
 import (
-	"fmt"
-
 	"github.com/melbahja/goph"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
@@ -26,9 +24,7 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 		return "", err
 	}
 
-	fmt.Println(output)
-
-	return "", nil
+	return output, nil
 }
 
 func BuildCatCommand(file string) string {

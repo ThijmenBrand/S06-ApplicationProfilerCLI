@@ -1,10 +1,17 @@
 package steps
 
 import (
+	"fmt"
+
 	"github.com/melbahja/goph"
 	base_image "sue.com/application-profiler/steprunner/steps/baseImage"
 	"sue.com/application-profiler/steprunner/steps/cat"
 )
+
+type StepOutput struct {
+	StepName string
+	Output   string
+}
 
 type StepFunc func(map[string]interface{}, *goph.Client) (string, error)
 
@@ -13,16 +20,24 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.base_image": base_image.Execute,
 }
 
-func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client *goph.Client) (string, error) {
+func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client *goph.Client) (*StepOutput, error) {
 	err := SubstituteVariables(vars, config)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
 	stepFunc, ok := NameCommandMap[stepType]
 	if !ok {
-		return "", nil
+		return nil, fmt.Errorf("could not find step type %s", stepType)
 	}
 
-	return stepFunc(vars, client)
+	funcResult, err := stepFunc(vars, client)
+	if err != nil {
+		return nil, err
+	}
+
+	return &StepOutput{
+		StepName: stepType,
+		Output:   funcResult,
+	}, nil
 }

@@ -42,9 +42,7 @@ func Execute(args map[string]interface{}, client *goph.Client) (string, error) {
 		return "", fmt.Errorf("could not find version in output")
 	}
 
-	fmt.Printf("%s version: %s\n", languageConfig.Language, version)
-
-	return "", nil
+	return version, nil
 }
 
 func BuildCommand(langConf configuration.LanguageConfig) (string, error) {

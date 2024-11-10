@@ -4,37 +4,46 @@ import (
 	"fmt"
 
 	"github.com/melbahja/goph"
+	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
 	"sue.com/application-profiler/utils"
 )
 
 func ParseSteps(client *goph.Client) {
 	var stepFile steps.StepFile
-	utils.ParseYamlFromFile("configuration/steps/ubuntu.yml", &stepFile)
+	utils.ParseYamlFromFile("configuration/steps/linux.yml", &stepFile)
+
+	var stepOutput []*steps.StepOutput
 
 	for _, step := range stepFile.Steps {
-		err := RunStep(step, client)
+		output, err := RunStep(step, client)
 		if err != nil {
 			fmt.Println(err)
 		}
+
+		stepOutput = append(stepOutput, output)
 	}
+
+	docker.BuildImage(stepOutput)
 }
 
-func RunStep(step steps.BaseStepDefinition, client *goph.Client) error {
+func RunStep(step steps.BaseStepDefinition, client *goph.Client) (*steps.StepOutput, error) {
 	var config map[string]interface{}
 	utils.ParseYamlFromFile("config.yaml", &config)
 
 	for stepType, stepContent := range step.Step {
 		vars, ok := stepContent.(map[string]interface{})
 		if !ok {
-			return fmt.Errorf("could not parse step")
+			return nil, fmt.Errorf("could not parse step")
 		}
 
-		_, err := steps.RunBuiltinCommand(stepType, vars, config, client)
+		output, err := steps.RunBuiltinCommand(stepType, vars, config, client)
 		if err != nil {
-			return err
+			return nil, err
 		}
+
+		return output, nil
 	}
 
-	return nil
+	return nil, nil
 }
