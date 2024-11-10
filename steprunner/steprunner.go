@@ -3,20 +3,20 @@ package steprunner
 import (
 	"fmt"
 
-	"github.com/melbahja/goph"
+	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
 	"sue.com/application-profiler/utils"
 )
 
-func ParseSteps(client *goph.Client) {
+func ParseSteps(sudoClient commands.SudoClient) {
 	var stepFile steps.StepFile
 	utils.ParseYamlFromFile("configuration/steps/linux.yml", &stepFile)
 
 	var stepOutput []*steps.StepOutput
 
 	for _, step := range stepFile.Steps {
-		output, err := RunStep(step, client)
+		err := RunStep(step, sudoClient)
 		if err != nil {
 			fmt.Println(err)
 		}
@@ -27,7 +27,7 @@ func ParseSteps(client *goph.Client) {
 	docker.BuildImage(stepOutput)
 }
 
-func RunStep(step steps.BaseStepDefinition, client *goph.Client) (*steps.StepOutput, error) {
+func RunStep(step steps.BaseStepDefinition, sudoClient commands.SudoClient) (*steps.StepOutput, error) {
 	var config map[string]interface{}
 	utils.ParseYamlFromFile("config.yaml", &config)
 
@@ -37,7 +37,7 @@ func RunStep(step steps.BaseStepDefinition, client *goph.Client) (*steps.StepOut
 			return nil, fmt.Errorf("could not parse step")
 		}
 
-		output, err := steps.RunBuiltinCommand(stepType, vars, config, client)
+		_, err := steps.RunBuiltinCommand(stepType, vars, config, sudoClient)
 		if err != nil {
 			return nil, err
 		}

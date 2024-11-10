@@ -3,7 +3,7 @@ package steps
 import (
 	"fmt"
 
-	"github.com/melbahja/goph"
+	"sue.com/application-profiler/commands"
 	base_image "sue.com/application-profiler/steprunner/steps/baseImage"
 	"sue.com/application-profiler/steprunner/steps/cat"
 )
@@ -13,14 +13,14 @@ type StepOutput struct {
 	Output   string
 }
 
-type StepFunc func(map[string]interface{}, *goph.Client) (string, error)
+type StepFunc func(map[string]interface{}, commands.SudoClient) (string, error)
 
 var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.cat":        cat.Execute,
 	"builtin.steps.base_image": base_image.Execute,
 }
 
-func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client *goph.Client) (*StepOutput, error) {
+func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	err := SubstituteVariables(vars, config)
 	if err != nil {
 		return nil, err
