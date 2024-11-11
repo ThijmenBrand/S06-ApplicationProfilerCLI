@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
 	"sue.com/application-profiler/utils"
 )
@@ -15,31 +14,36 @@ func ParseSteps(client commands.SudoClient) {
 
 	var stepOutput []*steps.StepOutput
 
+	var config map[string]interface{}
+	utils.ParseYamlFromFile("config.yaml", &config)
+
 	for _, step := range stepFile.Steps {
-		output, err := RunStep(step, client)
+		output, err := RunStep(step, client, config)
 		if err != nil {
-			fmt.Println(err)
+			fmt.Println("Fatal error occured:", err)
+			break
 		}
 
 		stepOutput = append(stepOutput, output)
 	}
 
-	docker.BuildImage(stepOutput)
+	// docker.BuildImage(stepOutput)
 }
 
-func RunStep(step steps.BaseStepDefinition, client commands.SudoClient) (*steps.StepOutput, error) {
-	var config map[string]interface{}
-	utils.ParseYamlFromFile("config.yaml", &config)
-
+func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
 	for stepType, stepContent := range step.Step {
 		vars, ok := stepContent.(map[string]interface{})
 		if !ok {
-			return nil, fmt.Errorf("could not parse step")
+			vars = nil
 		}
 
 		output, err := steps.RunBuiltinCommand(stepType, vars, config, client)
 		if err != nil {
 			return nil, err
+		}
+
+		if step.Output != "" {
+			config[step.Output] = output.Output
 		}
 
 		return output, nil

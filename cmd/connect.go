@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/melbahja/goph"
 	"github.com/spf13/cobra"
@@ -69,7 +68,7 @@ func init() {
 	pflag.Uint32VarP(&serverPort, "port", "p", viper.GetUint32("server.port"), "SSH port of the remote server")
 	pflag.StringVarP(&username, "user", "u", viper.GetString("server.user"), "Username for SSH login")
 	//password flag
-	pflag.StringVarP(&password, "password", "P", os.Getenv(viper.GetString("env.password")), "Password for SSH login")
+	pflag.StringVarP(&password, "password", "P", viper.GetString("server.password"), "Password for SSH login")
 	//ssh path flag
 	pflag.StringVarP(&privateKeyPath, "key", "k", viper.GetString("server.privateKey"), "Path to SSH private key file")
 	pflag.StringVarP(&privateKeyPhrase, "phrase", "f", viper.GetString(""), "Phrase for SSH key")
@@ -80,48 +79,51 @@ func init() {
 }
 
 func runConnect() error {
-	// split path
-	if privateKeyPath[0] == '~' {
-		homeDir, err := os.UserHomeDir()
-		if err != nil {
-			return fmt.Errorf("failed to get home directory: %w", err)
-		}
-		privateKeyPath = filepath.Join(homeDir, privateKeyPath[2:]) //turn ~ to home dir
-	} else {
-		privateKeyPath = os.ExpandEnv(privateKeyPath)
-	}
+	// // split path
+	// if privateKeyPath[0] == '~' {
+	// 	homeDir, err := os.UserHomeDir()
+	// 	if err != nil {
+	// 		return fmt.Errorf("failed to get home directory: %w", err)
+	// 	}
+	// 	privateKeyPath = filepath.Join(homeDir, privateKeyPath[2:]) //turn ~ to home dir
+	// } else {
+	// 	privateKeyPath = os.ExpandEnv(privateKeyPath)
+	// }
 
-	//expand env
-	expandedKeyPath, err := filepath.Abs(privateKeyPath)
-	if err != nil {
-		return fmt.Errorf("failed to get absolute path: %w", err)
-	}
+	// //expand env
+	// expandedKeyPath, err := filepath.Abs(privateKeyPath)
+	// if err != nil {
+	// 	return fmt.Errorf("failed to get absolute path: %w", err)
+	// }
 
-	//ssh key
-	key, err := goph.Key(expandedKeyPath, privateKeyPhrase) // Provide an empty string for no passphrase
-	if err != nil {
-		return fmt.Errorf("failed to create key authentication: %w", err)
-	}
+	// //ssh key
+	// key, err := goph.Key(expandedKeyPath, privateKeyPhrase) // Provide an empty string for no passphrase
+	// if err != nil {
+	// 	return fmt.Errorf("failed to create key authentication: %w", err)
+	// }
 
 	//password
 	pwd := goph.Password(password)
 
-	authMethods := []goph.Auth{
-		key, // SSH key authentication
-		pwd, // Password authentication as fallback
-	}
+	// authMethods := []goph.Auth{
+	// 	key, // SSH key authentication
+	// 	pwd, // Password authentication as fallback
+	// }
 
 	var sudoClient commands.SudoClient
+	var err error
+	sudoClient.Client, err = goph.New(username, serverIP, pwd)
+
 	sudoClient.SetPassword(password)
-	for _, auth := range authMethods {
-		//try key first then password
-		sudoClient.Client, err = goph.New(username, serverIP, auth)
-		if err == nil {
-			fmt.Println("connected successfully")
-			break
-		}
-		fmt.Printf("authentication method failed: %v", err)
-	}
+	// for _, auth := range authMethods {
+	// 	//try key first then password
+	// 	sudoClient.Client, err = goph.New(username, serverIP, auth)
+	// 	if err == nil {
+	// 		fmt.Println("connected successfully")
+	// 		break
+	// 	}
+	// 	fmt.Printf("authentication method failed: %v", err)
+	// }
 
 	if err != nil {
 		return err
