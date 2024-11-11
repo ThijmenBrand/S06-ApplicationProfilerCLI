@@ -84,9 +84,11 @@ func runConnect() error {
 	if privateKeyPath[0] == '~' {
 		homeDir, err := os.UserHomeDir()
 		if err != nil {
-			return fmt.Errorf("failed to get home directory: %w", err)
+			fmt.Printf("failed to get home directory: %v\n", err)
+			privateKeyPath = "" //clear so no other attempts
+		} else {
+			privateKeyPath = filepath.Join(homeDir, privateKeyPath[2:]) //turn ~ to home dir
 		}
-		privateKeyPath = filepath.Join(homeDir, privateKeyPath[2:]) //turn ~ to home dir
 	} else {
 		privateKeyPath = os.ExpandEnv(privateKeyPath)
 	}
@@ -94,22 +96,30 @@ func runConnect() error {
 	//expand env
 	expandedKeyPath, err := filepath.Abs(privateKeyPath)
 	if err != nil {
-		return fmt.Errorf("failed to get absolute path: %w", err)
+		fmt.Printf("failed to get absolute path: %v\n", err)
+		expandedKeyPath = "" //clear so no other attempts
 	}
 
+	var authMethods []goph.Auth
+
 	//ssh key
-	key, err := goph.Key(expandedKeyPath, privateKeyPhrase) // Provide an empty string for no passphrase
-	if err != nil {
-		return fmt.Errorf("failed to create key authentication: %w", err)
+	if expandedKeyPath != "" {
+		key, err := goph.Key(expandedKeyPath, privateKeyPhrase) // Passphrase or empty string
+		if err != nil {
+			fmt.Printf("failed to create key authentication: %v\n", err)
+		} else {
+			authMethods = append(authMethods, key) //add key to methods
+		}
 	}
 
 	//password
-	pwd := goph.Password(password)
+	if password == "" {
+		fmt.Println("password is empty")
+	} else {
 
-	authMethods := []goph.Auth{
-		key, // SSH key authentication
-		pwd, // Password authentication as fallback
 	}
+	pwd := goph.Password(password)
+	authMethods = append(authMethods, pwd)
 
 	var sudoClient commands.SudoClient
 	sudoClient.SetPassword(password)
