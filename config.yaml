@@ -9,6 +9,7 @@ application:
   name: "Minecraft Server"
   language: "java"
   app_path: "/home/SUE/minecraft"
+  test: 1
 
 env:
   password: "Welcome-01-SUE"

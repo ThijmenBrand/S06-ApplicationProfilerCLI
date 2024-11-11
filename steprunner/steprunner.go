@@ -20,12 +20,14 @@ func ParseSteps(client commands.SudoClient) {
 	for _, step := range stepFile.Steps {
 		parsedStep, err := steps.SubstituteStepVariables(step, config)
 		if err != nil {
-			panic(err)
+			fmt.Println("Error substituting variables:", err)
+			break
 		}
 
 		result, err := utils.EvaluateExpression(parsedStep.Condition)
 		if err != nil {
-			panic(err)
+			fmt.Println("Error evaluating expression:", err)
+			break
 		}
 
 		if !result {
