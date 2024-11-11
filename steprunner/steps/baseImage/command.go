@@ -21,7 +21,7 @@ func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (strin
 		return "", err
 	}
 
-	command, err := BuildCommand(baseImageArgs.Language)
+	command, err := BuildBaseImageCommand(baseImageArgs.Language)
 	if err != nil {
 		return "", err
 	}
@@ -36,7 +36,7 @@ func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (strin
 	return "", nil
 }
 
-func BuildCommand(language string) (string, error) {
+func BuildBaseImageCommand(language string) (string, error) {
 	builder := commandbuilder.GetCommandBuilder()
 	builder.SetCommandName(language + " base image")
 
