@@ -2,6 +2,7 @@
 os: Linux
 
 steps:
-  - name: "Extract base image"
+  - name: "If step"
+    condition: '"{{ application.language }}" == "python"'
     builtin.steps.base_image:
       language: "{{ application.language }}"

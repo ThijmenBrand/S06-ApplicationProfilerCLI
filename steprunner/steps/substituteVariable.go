@@ -5,38 +5,73 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/mitchellh/mapstructure"
 	"sue.com/application-profiler/utils"
 )
 
-// Function that substitutes variables in the form {{ variable}} in the input map of vars with a static string
-func SubstituteVariables(vars map[string]interface{}, config map[string]interface{}) error {
-	re := regexp.MustCompile(`{{\s*([^{}\s]+)\s*}}`)
+func SubstituteStepVariables(step BaseStepDefinition, config map[string]interface{}) (BaseStepDefinition, error) {
+	var test = map[string]interface{}{}
+	mapstructure.Decode(step, &test)
 
-	//Iterate over the map of vars
+	err := substituteVariablesInMapRecursive(test, config)
+	if err != nil {
+		return BaseStepDefinition{}, err
+	}
+
+	mapstructure.Decode(test, &step)
+
+	return step, nil
+}
+
+func substituteVariablesInMapRecursive(vars map[string]interface{}, config map[string]interface{}) error {
 	for key, value := range vars {
-		//If the value is a string and contains a variable, replace the variable with the input string
-		str, ok := value.(string)
-		if !ok {
+		switch v := value.(type) {
+		case string:
+			modifiedStr, err := replaceVariable(v, config)
+			if err != nil {
+				return err
+			}
+			vars[key] = modifiedStr
+		case map[string]interface{}:
+			if err := substituteVariablesInMapRecursive(v, config); err != nil {
+				return err
+			}
+		case []interface{}:
+			for i, item := range v {
+				if str, ok := item.(string); ok {
+					modifiedStr, err := replaceVariable(str, config)
+					if err != nil {
+						return err
+					}
+					v[i] = modifiedStr
+				} else if nestedMap, ok := item.(map[string]interface{}); ok {
+					if err := substituteVariablesInMapRecursive(nestedMap, config); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func replaceVariable(str string, config map[string]interface{}) (string, error) {
+	re := regexp.MustCompile(`{{\s*([^{}\s]+)\s*}}`)
+	matches := re.FindAllStringSubmatch(str, -1)
+
+	for _, match := range matches {
+		if len(match) < 2 {
 			continue
 		}
 
-		matches := re.FindAllStringSubmatch(str, -1)
-		for _, match := range matches {
-			if len(match) < 2 {
-				continue
-			}
-
-			varName := match[1]
-			varValue, err := utils.GetValueFromPath(config, varName)
-			if err != nil {
-				return fmt.Errorf("could not find variable %s in config", varName)
-			}
-
-			str = strings.ReplaceAll(str, match[0], fmt.Sprintf("%v", varValue))
+		varName := match[1]
+		varValue, err := utils.GetValueFromPath(config, varName)
+		if err != nil {
+			return "", fmt.Errorf("could not find variable %s in config", varName)
 		}
 
-		vars[key] = str
+		str = strings.ReplaceAll(str, match[0], fmt.Sprintf("%v", varValue))
 	}
 
-	return nil
+	return str, nil
 }

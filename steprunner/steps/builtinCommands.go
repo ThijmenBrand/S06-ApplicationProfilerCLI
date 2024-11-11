@@ -21,11 +21,6 @@ var NameCommandMap = map[string]StepFunc{
 }
 
 func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
-	err := SubstituteVariables(vars, config)
-	if err != nil {
-		return nil, err
-	}
-
 	stepFunc, ok := NameCommandMap[stepType]
 	if !ok {
 		return nil, fmt.Errorf("could not find step type %s", stepType)

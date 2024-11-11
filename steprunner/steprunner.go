@@ -18,7 +18,21 @@ func ParseSteps(client commands.SudoClient) {
 	utils.ParseYamlFromFile("config.yaml", &config)
 
 	for _, step := range stepFile.Steps {
-		output, err := RunStep(step, client, config)
+		parsedStep, err := steps.SubstituteStepVariables(step, config)
+		if err != nil {
+			panic(err)
+		}
+
+		result, err := utils.EvaluateExpression(parsedStep.Condition)
+		if err != nil {
+			panic(err)
+		}
+
+		if !result {
+			continue
+		}
+
+		output, err := RunStep(parsedStep, client, config)
 		if err != nil {
 			fmt.Println("Fatal error occured:", err)
 			break
