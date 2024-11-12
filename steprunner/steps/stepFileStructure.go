@@ -6,6 +6,8 @@ type StepFile struct {
 }
 
 type BaseStepDefinition struct {
-	Name string                 `yaml:"name"`
-	Step map[string]interface{} `yaml:",inline"`
+	Name      string                 `yaml:"name"`
+	Step      map[string]interface{} `yaml:",inline"`
+	Output    string                 `yaml:"out"`
+	Condition string                 `yaml:"condition"`
 }

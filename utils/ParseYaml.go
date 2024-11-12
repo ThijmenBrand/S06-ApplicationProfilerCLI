@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
@@ -20,9 +21,13 @@ func GetValueFromPath(data map[string]interface{}, path string) (interface{}, er
 
 		if current.Kind() == reflect.Map {
 			current = current.MapIndex(reflect.ValueOf(key))
-			current = current.Elem()
 
-			continue
+			if current.Kind() != reflect.Invalid {
+				current = current.Elem()
+				continue
+			}
+
+			return nil, fmt.Errorf("could not find key %s in map", key)
 		}
 	}
 
