@@ -1,9 +1,10 @@
 package cat
 
 import (
+	"github.com/go-viper/mapstructure/v2"
+
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
-	"sue.com/application-profiler/utils"
 )
 
 type CatStepFormat struct {
@@ -12,7 +13,7 @@ type CatStepFormat struct {
 
 func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	catArgs := &CatStepFormat{}
-	err := utils.FillStruct(args, catArgs)
+	err := mapstructure.Decode(args, catArgs)
 	if err != nil {
 		return "", err
 	}

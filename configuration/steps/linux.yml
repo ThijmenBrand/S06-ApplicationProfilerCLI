@@ -3,8 +3,12 @@ os: Linux
 
 steps:
   - name: "Get java specific info"
-    condition: "{{ application.language == 'java' }}"
-    builtin.steps.some_action:
+    condition: '"{{ application.language }}" == "java"'
+    builtin.steps.find:
+      scanLocations: ['/user/','/usr/']
+      scanFlag: '-iwholename'
+      scanPattern: '*minecraft_server'
+      targetTypes: ['d']
 
   - name: "Run os specific command"
     builtin.steps.pkg:

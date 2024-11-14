@@ -3,6 +3,8 @@ package base_image
 import (
 	"fmt"
 
+	"github.com/go-viper/mapstructure/v2"
+
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/configuration"
@@ -16,7 +18,7 @@ type BaseImageParams struct {
 
 func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	baseImageArgs := &BaseImageParams{}
-	err := utils.FillStruct(args, baseImageArgs)
+	err := mapstructure.Decode(args, baseImageArgs)
 	if err != nil {
 		return "", err
 	}

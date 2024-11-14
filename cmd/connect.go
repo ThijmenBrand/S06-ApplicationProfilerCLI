@@ -54,7 +54,7 @@ func init() {
 
 	//default values without config file
 	viper.SetDefault("server.ip", "127.0.0.1")
-	viper.SetDefault("server.port", "22")
+	viper.SetDefault("server.port", 22)
 	viper.SetDefault("server.user", "root")
 	viper.SetDefault("server.timeout", 5)
 	//ssh path

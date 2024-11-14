@@ -1,8 +1,8 @@
 server:
-  ip: "37.48.73.150"
+  ip: "localhost"
   port: 22
-  password: "Welcome-01-SUE" #might be redundant if we read passwords from ENV.
-  user: "SUE"
+  password: "12345" #might be redundant if we read passwords from ENV.
+  user: "mfa"
   # privateKey: "~/.ssh/id_rsa"
   # keyPhrase: ""
 
