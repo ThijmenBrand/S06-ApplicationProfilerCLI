@@ -11,4 +11,4 @@ application:
   app_path: "/home/SUE/minecraft"
 
 env:
-  password: "VM-password"
+  password: "VM_PASSWORD"
