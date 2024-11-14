@@ -21,7 +21,12 @@ func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (strin
 		return "", err
 	}
 
-	command, err := BuildBaseImageCommand(baseImageArgs.Language)
+	languageConfig, err := configuration.GetLanguageConfig(baseImageArgs.Language)
+	if err != nil {
+		return "", fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
+	}
+
+	command, err := BuildCommand(languageConfig)
 	if err != nil {
 		return "", err
 	}
@@ -30,23 +35,21 @@ func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (strin
 	if err != nil {
 		return "", err
 	}
-
-	fmt.Println(output)
-
-	return "", nil
-}
-
-func BuildBaseImageCommand(language string) (string, error) {
-	builder := commandbuilder.GetCommandBuilder()
-	builder.SetCommandName(language + " base image")
-
-	languageConfig, err := configuration.GetLanguageConfig(language)
+	//TODO: use fallback version if version is not found
+	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
 	if err != nil {
-		return "", fmt.Errorf("could not get language config for %s", language)
+		return "", fmt.Errorf("could not find version in output")
 	}
 
-	builder.SetCommand(language)
-	builder.AddParameter(languageConfig.VersionFlag)
+	return version, nil
+}
+
+func BuildCommand(langConf configuration.LanguageConfig) (string, error) {
+	builder := commandbuilder.GetCommandBuilder()
+	builder.SetCommandName(langConf.Language + " base image")
+
+	builder.SetCommand(langConf.Language)
+	builder.AddParameter(langConf.VersionFlag)
 
 	return builder.Build(), nil
 }

@@ -1,8 +1,6 @@
 package cat
 
 import (
-	"fmt"
-
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/utils"
@@ -25,9 +23,7 @@ func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (strin
 		return "", err
 	}
 
-	fmt.Println(output)
-
-	return "", nil
+	return output, nil
 }
 
 func BuildCatCommand(file string) string {

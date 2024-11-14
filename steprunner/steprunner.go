@@ -8,33 +8,62 @@ import (
 	"sue.com/application-profiler/utils"
 )
 
-func ParseSteps(sudoClient commands.SudoClient) {
+func ParseSteps(client commands.SudoClient) {
 	var stepFile steps.StepFile
-	utils.ParseYamlFromFile("configuration/steps/ubuntu.yml", &stepFile)
+	utils.ParseYamlFromFile("configuration/steps/linux.yml", &stepFile)
 
-	for _, step := range stepFile.Steps {
-		err := RunStep(step, sudoClient)
-		if err != nil {
-			fmt.Println(err)
-		}
-	}
-}
+	var stepOutput []*steps.StepOutput
 
-func RunStep(step steps.BaseStepDefinition, sudoClient commands.SudoClient) error {
 	var config map[string]interface{}
 	utils.ParseYamlFromFile("config.yaml", &config)
 
+	for _, step := range stepFile.Steps {
+		parsedStep, err := steps.SubstituteStepVariables(step, config)
+		if err != nil {
+			fmt.Println("Error substituting variables:", err)
+			break
+		}
+
+		result, err := utils.EvaluateExpression(parsedStep.Condition)
+		if err != nil {
+			fmt.Println("Error evaluating expression:", err)
+			break
+		}
+
+		if !result {
+			continue
+		}
+
+		output, err := RunStep(parsedStep, client, config)
+		if err != nil {
+			fmt.Println("Fatal error occured:", err)
+			break
+		}
+
+		stepOutput = append(stepOutput, output)
+	}
+
+	// docker.BuildImage(stepOutput)
+}
+
+func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
 	for stepType, stepContent := range step.Step {
 		vars, ok := stepContent.(map[string]interface{})
 		if !ok {
-			return fmt.Errorf("could not parse step")
+			vars = nil
 		}
 
-		_, err := steps.RunBuiltinCommand(stepType, vars, config, sudoClient)
+		output, err := steps.RunBuiltinCommand(stepType, vars, config, client)
 		if err != nil {
-			return err
+			return nil, err
 		}
+
+		if step.Output != "" {
+			config[step.Output] = output.Output
+		}
+
+		return output, nil
 	}
 
-	return nil
+	return nil, nil
 }
