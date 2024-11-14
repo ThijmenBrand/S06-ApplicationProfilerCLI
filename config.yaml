@@ -3,8 +3,8 @@ server:
   port: 22
   password: "Welcome-01-SUE" #might be redundant if we read passwords from ENV.
   user: "SUE"
-  # privateKey: "~/.ssh/id_rsa"
-  # keyPhrase: ""
+  privateKey: "~/.ssh/id_rsa"
+  keyPhrase: ""
 
 application:
   name: "Minecraft Server"
@@ -12,4 +12,4 @@ application:
   app_path: "/home/SUE/minecraft"
 
 env:
-  password: "Welcome-01-SUE"
+  password: "VM_PASSWORD"
