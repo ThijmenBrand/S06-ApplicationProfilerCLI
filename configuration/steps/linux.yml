@@ -4,3 +4,4 @@ os: Linux
 steps:
   - name: Get user infomation
     builtin.steps.userinfo:
+      startupCommand: "{{ application.start_command }}"

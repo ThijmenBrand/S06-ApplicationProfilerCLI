@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/melbahja/goph"
 	"github.com/spf13/cobra"
@@ -114,13 +115,13 @@ func runConnect() error {
 	var sudoClient commands.SudoClient
 	sudoClient.SetPassword(password)
 	for _, auth := range authMethods {
-	//try key first then password
-	sudoClient.Client, err = goph.New(username, serverIP, auth)
-	if err == nil {
-		fmt.Println("connected successfully")
-		break
-	}
-	fmt.Printf("authentication method failed: %v", err)
+		//try key first then password
+		sudoClient.Client, err = goph.New(username, serverIP, auth)
+		if err == nil {
+			fmt.Println("connected successfully")
+			break
+		}
+		fmt.Printf("authentication method failed: %v", err)
 	}
 
 	if err != nil {
