@@ -1,7 +1,7 @@
 package extract
 
 import (
-	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -47,7 +47,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 	pathList := strings.Split(extractStepArgs.Paths, "\n")
 	destPathList := ""
 	for _, path := range pathList {
-		fmt.Println(path)
+		errLogLead := "Skipping '" + path + "'."
 		if path == "" {
 			continue
 		}
@@ -56,14 +56,14 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 		info, err := sftpClient.Stat(path)
 		if err != nil {
-			fmt.Println(err.Error())
+			log.Println(errLogLead, " SFTP error: ", err.Error())
 			continue
 		}
 
 		if info.IsDir() {
 			err := os.MkdirAll(destPath, os.ModePerm)
 			if err != nil {
-				fmt.Println(err.Error())
+				log.Println(errLogLead, " Failed to create dir(s): ", err.Error())
 				continue
 			}
 			copyRemoteDirectory(sftpClient, path, destPath)
@@ -71,7 +71,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		} else {
 			err := os.MkdirAll(filepath.Dir(destPath), os.ModePerm)
 			if err != nil {
-				fmt.Println(err.Error())
+				log.Println(errLogLead, " Failed to create dir(s): ", err.Error())
 				continue
 			}
 			copyRemoteFile(sftpClient, path, destPath)

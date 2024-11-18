@@ -42,9 +42,6 @@ func ParseSteps(client commands.SudoClient) {
 			fmt.Println("Fatal error occured:", err)
 			break
 		}
-
-		fmt.Println(output.StepName, output.Output)
-
 		stepOutput = append(stepOutput, output)
 	}
 

@@ -1,7 +1,6 @@
 package get_parent
 
 import (
-	"fmt"
 	"path/filepath"
 	"strings"
 
@@ -15,7 +14,7 @@ type GetParentStepFormat struct {
 	Row        int
 }
 
-func ExecuteGetParent(args map[string]interface{}, client commands.SudoClient) (string, error) {
+func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient) (string, error) {
 	// Client is 'nil-ed' since is not used.
 	_ = client
 
@@ -28,7 +27,6 @@ func ExecuteGetParent(args map[string]interface{}, client commands.SudoClient) (
 	paths := strings.Split(getParentStepArgs.PathsInput, "\n")
 	output := ""
 	for index, path := range paths {
-		fmt.Println(path)
 		if getParentStepArgs.Row == index || getParentStepArgs.Row <= -1 {
 			path = utils.WindowsToLinuxFilePath(filepath.Dir(path))
 		}
@@ -36,8 +34,6 @@ func ExecuteGetParent(args map[string]interface{}, client commands.SudoClient) (
 			output += path + "\n"
 		}
 	}
-
-	fmt.Println(output)
 
 	return output, nil
 }

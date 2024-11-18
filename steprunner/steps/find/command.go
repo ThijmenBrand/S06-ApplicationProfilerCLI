@@ -31,7 +31,6 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 	firstPassed := false
 	for _, location := range findStepArgs.ScanLocations {
 		command := BuildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
-		// fmt.Println(command)
 		output, err := client.RunCommand(command)
 		if err != nil {
 			fmt.Println(err.Error())
@@ -61,8 +60,6 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 			}
 		}
 	}
-
-	fmt.Println(combinedOutput)
 
 	return combinedOutput, nil
 }
