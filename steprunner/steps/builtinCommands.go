@@ -6,6 +6,7 @@ import (
 	"sue.com/application-profiler/commands"
 	base_image "sue.com/application-profiler/steprunner/steps/baseImage"
 	"sue.com/application-profiler/steprunner/steps/cat"
+	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
 type StepOutput struct {
@@ -16,8 +17,10 @@ type StepOutput struct {
 type StepFunc func(map[string]interface{}, commands.SudoClient) (string, error)
 
 var NameCommandMap = map[string]StepFunc{
-	"builtin.steps.cat":        cat.Execute,
-	"builtin.steps.base_image": base_image.Execute,
+	"builtin.steps.cat":        cat.ExecuteCatCommand,
+	"builtin.steps.base_image": base_image.ExecuteGetBaseImageCommand,
+	"builtin.steps.userinfo":   userinfo.ExecuteGetProcessUserCommand,
+	"builtin.steps.userid":     userinfo.ExecuteGetUserIdCommand,
 }
 
 func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {

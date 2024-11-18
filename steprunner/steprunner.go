@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"sue.com/application-profiler/commands"
+	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
 	"sue.com/application-profiler/utils"
 )
@@ -24,14 +25,16 @@ func ParseSteps(client commands.SudoClient) {
 			break
 		}
 
-		result, err := utils.EvaluateExpression(parsedStep.Condition)
-		if err != nil {
-			fmt.Println("Error evaluating expression:", err)
-			break
-		}
+		if parsedStep.Condition != "" {
+			result, err := utils.EvaluateExpression(parsedStep.Condition)
+			if err != nil {
+				fmt.Println("Error evaluating expression:", err)
+				break
+			}
 
-		if !result {
-			continue
+			if !result {
+				continue
+			}
 		}
 
 		output, err := RunStep(parsedStep, client, config)
@@ -43,7 +46,7 @@ func ParseSteps(client commands.SudoClient) {
 		stepOutput = append(stepOutput, output)
 	}
 
-	// docker.BuildImage(stepOutput)
+	docker.BuildImage(stepOutput)
 }
 
 func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {

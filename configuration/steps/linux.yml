@@ -2,10 +2,11 @@
 os: Linux
 
 steps:
-  - name: "Get java specific info"
-    condition: "{{ application.language == 'java' }}"
-    builtin.steps.some_action:
+  - name: Get user infomation
+    builtin.steps.userinfo:
+      startupCommand: "{{ application.start_command }}"
+    out: username
 
-  - name: "Run os specific command"
-    builtin.steps.pkg:
-      os: "{{ os_info }}"
+  - name: Get user id
+    builtin.steps.userid:
+      username: "{{ username }}"

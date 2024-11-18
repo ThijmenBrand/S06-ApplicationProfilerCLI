@@ -1,8 +1,10 @@
 server:
-  ip: "37.48.73.150"
+  # ip: "37.48.73.150"
+  ip: "192.168.64.4"
   port: 22
-  password: "Welcome-01-SUE" #might be redundant if we read passwords from ENV.
-  user: "SUE"
+  # password: "Welcome-01-SUE" #might be redundant if we read passwords from ENV.
+  password: "Oliebol2003!"
+  user: "ubuntu"
   privateKey: "~/.ssh/id_rsa"
   keyPhrase: ""
 
@@ -10,6 +12,7 @@ application:
   name: "Minecraft Server"
   language: "java"
   app_path: "/home/SUE/minecraft"
+  start_command: "java -jar server.jar"
 
 env:
   password: "VM_PASSWORD"
