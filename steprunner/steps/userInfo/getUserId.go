@@ -17,7 +17,6 @@ func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient commands.Su
 		return "", err
 	}
 
-	// based on username, find user
 	command := createUserIdCommand(userIdArgs.Username)
 	userId, err := sudoClient.RunCommand(command)
 	if err != nil {
