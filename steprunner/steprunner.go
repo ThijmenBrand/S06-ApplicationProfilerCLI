@@ -24,6 +24,8 @@ func ParseSteps(client commands.SudoClient) {
 			break
 		}
 
+		fmt.Println(parsedStep.Condition)
+
 		result, err := utils.EvaluateExpression(parsedStep.Condition)
 		if err != nil {
 			fmt.Println("Error evaluating expression:", err)
@@ -40,9 +42,10 @@ func ParseSteps(client commands.SudoClient) {
 			break
 		}
 
+		fmt.Println(output.StepName, output.Output)
+
 		stepOutput = append(stepOutput, output)
 	}
-
 	// docker.BuildImage(stepOutput)
 }
 

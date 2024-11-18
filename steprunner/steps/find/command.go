@@ -8,37 +8,58 @@ import (
 
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
+	"sue.com/application-profiler/utils"
 )
 
 type FindStepFormat struct {
-	ScanLocations []string
-	ScanFlag      string
-	ScanPattern   string
-	TargetTypes   []string
+	ScanLocations     []string
+	ScanFlag          string
+	ScanPattern       string
+	TargetTypes       []string
+	PruneFinds        bool
+	PostProcessFilter string
 }
 
 func Execute(args map[string]interface{}, client commands.SudoClient) (string, error) {
 	findStepArgs := &FindStepFormat{}
 	err := mapstructure.Decode(args, findStepArgs)
 	if err != nil {
-		fmt.Print(err.Error())
 		return "", err
 	}
 
-	fmt.Println(findStepArgs)
-
 	combinedOutput := ""
+	firstPassed := false
 	for _, location := range findStepArgs.ScanLocations {
-		command := BuildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.TargetTypes)
-		fmt.Println(command)
-
+		command := BuildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
+		// fmt.Println(command)
 		output, err := client.RunCommand(command)
 		if err != nil {
 			fmt.Println(err.Error())
 			continue
 		}
 
-		combinedOutput += output + "\n"
+		if output != "" {
+			if !firstPassed {
+				firstPassed = true
+			} else {
+				combinedOutput += "\n"
+			}
+			combinedOutput += output
+		}
+	}
+
+	if findStepArgs.PostProcessFilter != "" {
+		rawOutputs := strings.Split(combinedOutput, "\n")
+		combinedOutput = ""
+		for _, row := range rawOutputs {
+			isMatch, err := utils.CheckRegexMatch(row, findStepArgs.PostProcessFilter)
+			if err != nil {
+				return "", err
+			}
+			if isMatch {
+				combinedOutput += row + "\n"
+			}
+		}
 	}
 
 	fmt.Println(combinedOutput)
@@ -46,7 +67,7 @@ func Execute(args map[string]interface{}, client commands.SudoClient) (string, e
 	return combinedOutput, nil
 }
 
-func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, TargetTypes []string) string {
+func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, PruneFinds bool, TargetTypes []string) string {
 	builder := commandbuilder.GetCommandBuilder()
 	builder.SetCommandName("find")
 	builder.SetCommand("find")
@@ -56,6 +77,11 @@ func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, 
 
 	// Scanning Pattern Params
 	builder.AddParameter(ScanFlag + " '" + ScanPattern + "'")
+
+	// Add prune flag if configured
+	if PruneFinds == true {
+		builder.AddParameter("-prune")
+	}
 
 	//Scan Target Params
 	builder.AddParameter("-type " + strings.Join(TargetTypes, ","))

@@ -3,6 +3,7 @@ package utils
 import (
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 func GetProgramPath() (string, error) {
@@ -12,4 +13,8 @@ func GetProgramPath() (string, error) {
 	}
 
 	return filepath.Dir(program), nil
+}
+
+func WindowsToLinuxFilePath(path string) string {
+	return strings.ReplaceAll(path, "\\", "/")
 }

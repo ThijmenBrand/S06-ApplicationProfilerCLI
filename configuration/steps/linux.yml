@@ -2,14 +2,27 @@
 os: Linux
 
 steps:
-  - name: "Get java specific info"
-    condition: '"{{ application.language }}" == "java"'
-    builtin.steps.find:
-      scanLocations: ['/user/','/usr/']
-      scanFlag: '-iwholename'
-      scanPattern: '*minecraft_server'
-      targetTypes: ['d']
+  # - name: "Get java specific info  [exteact]"
+  #   condition: '"{{ application.language }}" == "java"'
+  #   out: find_output
+  #   builtin.steps.find:
+  #     scanLocations: ['/user/','/usr/']
+  #     scanFlag: '-iwholename'
+  #     scanPattern: '*/java'
+  #     targetTypes: ['d']
+  #     pruneFinds: true
+  #     postProcessFilter: '/minecraft'
+  
+  # - name: "Get the parent of the java directory"
+  #   out: minecraft_dir
+  #   builtin.steps.get_parent:
+  #     pathsInput: '{{ find_output }}'
+  #     row: 0
 
-  - name: "Run os specific command"
-    builtin.steps.pkg:
-      os: "{{ os_info }}"
+  - name: "Extract Files"
+    builtin.steps.extract:
+      paths: '{{ application.app_path }}'
+
+  # - name: "Run os specific command"
+  #   builtin.steps.pkg:
+  #     os: "{{ os_info }}"
