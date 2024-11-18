@@ -1,10 +1,11 @@
 package extract
 
 import (
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
+
+	log "github.com/sirupsen/logrus"
 
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/pkg/sftp"
@@ -56,14 +57,14 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 		info, err := sftpClient.Stat(path)
 		if err != nil {
-			log.Println(errLogLead, " SFTP error: ", err.Error())
+			log.Warnf("%s SFTP error: %v\n", errLogLead, err)
 			continue
 		}
 
 		if info.IsDir() {
 			err := os.MkdirAll(destPath, os.ModePerm)
 			if err != nil {
-				log.Println(errLogLead, " Failed to create dir(s): ", err.Error())
+				log.Warnf("%s Failed to create dir(s): %v\n", errLogLead, err)
 				continue
 			}
 			copyRemoteDirectory(sftpClient, path, destPath)
@@ -71,7 +72,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		} else {
 			err := os.MkdirAll(filepath.Dir(destPath), os.ModePerm)
 			if err != nil {
-				log.Println(errLogLead, " Failed to create dir(s): ", err.Error())
+				log.Warnf("%s Failed to create dir(s): %v\n", errLogLead, err)
 				continue
 			}
 			copyRemoteFile(sftpClient, path, destPath)

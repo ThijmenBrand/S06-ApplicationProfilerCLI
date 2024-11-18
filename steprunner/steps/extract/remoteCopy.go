@@ -1,9 +1,12 @@
 package extract
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/utils"
 
@@ -24,15 +27,17 @@ func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath strin
 		if file.IsDir() {
 			err := os.MkdirAll(localPath, os.ModePerm)
 			if err != nil {
-				return err
+				return fmt.Errorf("Failed to create '%s' directory: %v", localPath, err)
 			}
 			err = copyRemoteDirectory(sftpClient, remotePath, localPath)
 			if err != nil {
+				log.Warnf("Skipping '%s' due to error: %v\n", localPath, err)
 				continue
 			}
 		} else {
 			err := copyRemoteFile(sftpClient, remotePath, localPath)
 			if err != nil {
+				log.Warnf("Skipping '%s' due to error: %v\n", localPath, err)
 				continue
 			}
 		}
@@ -43,13 +48,13 @@ func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath strin
 func copyRemoteFile(sftpClient *sftp.Client, srcPath string, destPath string) error {
 	remoteFile, err := sftpClient.Open(srcPath)
 	if err != nil {
-		return err
+		return fmt.Errorf("Failed to open remote file %s: %v", srcPath, err)
 	}
 	defer remoteFile.Close()
 
 	err = utils.CopyFile(remoteFile, destPath)
 	if err != nil {
-		return err
+		return fmt.Errorf("Failed to copy remote file %s: %v", srcPath, err)
 	}
 
 	return nil

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	log "github.com/sirupsen/logrus"
+
 	"github.com/go-viper/mapstructure/v2"
 
 	"sue.com/application-profiler/commands"
@@ -33,7 +35,7 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		command := BuildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
 		output, err := client.RunCommand(command)
 		if err != nil {
-			fmt.Println(err.Error())
+			log.Warnf("Skipping due to failure to run scan on '%s'. %s\n", location, err.Error())
 			continue
 		}
 
@@ -53,7 +55,7 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		for _, row := range rawOutputs {
 			isMatch, err := utils.CheckRegexMatch(row, findStepArgs.PostProcessFilter)
 			if err != nil {
-				return "", err
+				return "", fmt.Errorf("Failed process filter regex: %s", err.Error())
 			}
 			if isMatch {
 				combinedOutput += row + "\n"
