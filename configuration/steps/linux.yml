@@ -6,6 +6,12 @@ steps:
     condition: "{{ application.language == 'java' }}"
     builtin.steps.some_action:
 
-  - name: "Run os specific command"
-    builtin.steps.pkg:
-      os: "{{ os_info }}"
+  - name: "Get PID"
+    builtin.steps.portscan.pid:
+      artifact: "{{ application.language.artifact_type }}" #not sure if application.artifact_type instead
+    out: PID
+
+  - name: "Get used port"
+    builtin.steps.portscan.port:
+      pid: "{{ PID }}" #get jar for java maybe use java.yml
+    out: port
