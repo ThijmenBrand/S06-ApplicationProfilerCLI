@@ -3,6 +3,8 @@ package commands
 import (
 	"fmt"
 
+	log "github.com/sirupsen/logrus"
+
 	"github.com/melbahja/goph"
 )
 
@@ -19,6 +21,8 @@ func (g *SudoClient) RunCommand(command string) (string, error) {
 	if g.sudoPassword != "" {
 		command = fmt.Sprintf(`echo %s | sudo --prompt="" -S %s`, g.sudoPassword, command)
 	}
+
+	log.Debugf("Running command: %s", command)
 
 	output, err := g.Run(command)
 
