@@ -1,7 +1,7 @@
 package configuration
 
 import (
-	"fmt"
+	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/utils"
 )
@@ -20,7 +20,7 @@ func GetLanguageConfig(language string) (LanguageConfig, error) {
 		return LanguageConfig{}, err
 	}
 
-	fmt.Println("Found language config file: " + filePath)
+	log.Infof("Found language config file: %s\n", filePath)
 
 	var languageConfig LanguageConfig
 	utils.ParseYamlFromFile(filePath, &languageConfig)

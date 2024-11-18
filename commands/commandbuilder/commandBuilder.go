@@ -1,6 +1,8 @@
 package commandbuilder
 
-import "strings"
+import (
+	"strings"
+)
 
 type CommandBuilder struct {
 	name      string
