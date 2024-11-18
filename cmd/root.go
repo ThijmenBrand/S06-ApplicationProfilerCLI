@@ -13,8 +13,9 @@ var Verbose bool
 var Debug bool
 
 var rootCmd = &cobra.Command{
-	Use:   "application-profiler",
-	Short: "Create docker images based on running applications inside of a VM",
+	PreRun: toggleDebug,
+	Use:    "application-profiler",
+	Short:  "Create docker images based on running applications inside of a VM",
 	Long: `The application-profiler tool is used to create docker images based on
 	running application inside of virtual machines. The tool is desgind to be
 	as easy and low effort to use as possible and requires only minimal configuration.
@@ -29,5 +30,5 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+	rootCmd.PersistentFlags().BoolVarP(&debug, "debug", "d", false, "verbose logging")
 }

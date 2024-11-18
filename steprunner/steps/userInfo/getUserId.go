@@ -15,11 +15,7 @@ func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient commands.Su
 	userIdArgs := &UserIdStepFormat{}
 	err := mapstructure.Decode(args, userIdArgs)
 	if err != nil {
-		return "", err
 	}
-
-	command := createUserIdCommand(userIdArgs.Username)
-	userId, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
 	}

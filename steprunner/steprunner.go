@@ -1,7 +1,7 @@
 package steprunner
 
 import (
-	"fmt"
+	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/docker"
@@ -21,14 +21,14 @@ func ParseSteps(client commands.SudoClient) {
 	for _, step := range stepFile.Steps {
 		parsedStep, err := steps.SubstituteStepVariables(step, config)
 		if err != nil {
-			fmt.Println("Error substituting variables:", err)
+			log.Errorf("Error substituting variables: %s\n", err)
 			break
 		}
 
 		if parsedStep.Condition != "" {
 			result, err := utils.EvaluateExpression(parsedStep.Condition)
 			if err != nil {
-				fmt.Println("Error evaluating expression:", err)
+				log.Errorf("Error evaluating expression: %s\n", err)
 				break
 			}
 
@@ -39,7 +39,7 @@ func ParseSteps(client commands.SudoClient) {
 
 		output, err := RunStep(parsedStep, client, config)
 		if err != nil {
-			fmt.Println("Fatal error occured:", err)
+			log.Errorf("Error running step %s: %s\n", step.Name, err)
 			break
 		}
 		stepOutput = append(stepOutput, output)
