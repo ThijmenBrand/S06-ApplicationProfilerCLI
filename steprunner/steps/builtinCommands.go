@@ -20,6 +20,7 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.cat":        cat.ExecuteCatCommand,
 	"builtin.steps.base_image": base_image.ExecuteGetBaseImageCommand,
 	"builtin.steps.userinfo":   userinfo.ExecuteGetProcessUserCommand,
+	"builtin.steps.userid":     userinfo.ExecuteGetUserIdCommand,
 }
 
 func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {

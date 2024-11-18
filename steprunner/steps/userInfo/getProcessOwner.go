@@ -1,7 +1,6 @@
 package userinfo
 
 import (
-	"fmt"
 	"strings"
 
 	"sue.com/application-profiler/commands"
@@ -21,8 +20,7 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient comman
 	}
 
 	//based on startup command, find user
-	command := createCommand(userInfoArgs.StartupCommand)
-	fmt.Println("Command: ", command)
+	command := createUserProcessCommand(userInfoArgs.StartupCommand)
 	user, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
@@ -35,7 +33,7 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient comman
 	//get group from /etc/group
 }
 
-func createCommand(startupCommand string) string {
+func createUserProcessCommand(startupCommand string) string {
 	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
 
 	commandBuilder := commandbuilder.GetCommandBuilder()

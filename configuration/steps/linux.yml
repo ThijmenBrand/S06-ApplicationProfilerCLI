@@ -5,3 +5,8 @@ steps:
   - name: Get user infomation
     builtin.steps.userinfo:
       startupCommand: "{{ application.start_command }}"
+    out: username
+
+  - name: Get user id
+    builtin.steps.userid:
+      username: "{{ username }}"
