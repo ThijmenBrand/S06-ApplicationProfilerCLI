@@ -8,7 +8,7 @@ import (
 	"sue.com/application-profiler/steprunner/steps/cat"
 	"sue.com/application-profiler/steprunner/steps/extract"
 	"sue.com/application-profiler/steprunner/steps/find"
-	get_parent "sue.com/application-profiler/steprunner/steps/getParent"
+	get_parent "sue.com/application-profiler/steprunner/steps/getPathParent"
 	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
