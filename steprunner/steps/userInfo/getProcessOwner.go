@@ -19,7 +19,6 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient comman
 		return "", err
 	}
 
-	//based on startup command, find user
 	command := createUserProcessCommand(userInfoArgs.StartupCommand)
 	user, err := sudoClient.RunCommand(command)
 	if err != nil {
@@ -27,10 +26,6 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient comman
 	}
 
 	return user, nil
-
-	//get user and group from /etc/passwd
-
-	//get group from /etc/group
 }
 
 func createUserProcessCommand(startupCommand string) string {
