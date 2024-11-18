@@ -1,9 +1,10 @@
 package userinfo
 
 import (
+	"github.com/go-viper/mapstructure/v2"
+
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
-	"sue.com/application-profiler/utils"
 )
 
 type UserIdStepFormat struct {
@@ -12,7 +13,7 @@ type UserIdStepFormat struct {
 
 func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	userIdArgs := &UserIdStepFormat{}
-	err := utils.FillStruct(args, userIdArgs)
+	err := mapstructure.Decode(args, userIdArgs)
 	if err != nil {
 		return "", err
 	}

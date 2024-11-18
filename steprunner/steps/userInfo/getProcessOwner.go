@@ -3,9 +3,10 @@ package userinfo
 import (
 	"strings"
 
+	"github.com/go-viper/mapstructure/v2"
+
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
-	"sue.com/application-profiler/utils"
 )
 
 type UserInfoStepFormat struct {
@@ -14,7 +15,7 @@ type UserInfoStepFormat struct {
 
 func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	userInfoArgs := &UserInfoStepFormat{}
-	err := utils.FillStruct(args, userInfoArgs)
+	err := mapstructure.Decode(args, userInfoArgs)
 	if err != nil {
 		return "", err
 	}
