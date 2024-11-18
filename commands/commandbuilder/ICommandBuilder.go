@@ -3,8 +3,9 @@ package commandbuilder
 type ICommandBuilder interface {
 	SetCommandName(string)
 	SetCommand(string)
-	AddParameter(string)
+	AddParameter(string, ...interface{})
 	SetParameters([]string)
+	AddPipe()
 	Build() string
 }
 

@@ -9,6 +9,7 @@ import (
 	"sue.com/application-profiler/steprunner/steps/extract"
 	"sue.com/application-profiler/steprunner/steps/find"
 	get_parent "sue.com/application-profiler/steprunner/steps/getParent"
+	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
 type StepOutput struct {
@@ -19,11 +20,13 @@ type StepOutput struct {
 type StepFunc func(map[string]interface{}, commands.SudoClient) (string, error)
 
 var NameCommandMap = map[string]StepFunc{
-	"builtin.steps.cat":        cat.Execute,
-	"builtin.steps.base_image": base_image.Execute,
-	"builtin.steps.find":       find.Execute,
-	"builtin.steps.get_parent": get_parent.Execute,
-	"builtin.steps.extract":    extract.Execute,
+	"builtin.steps.cat":        cat.ExecuteCatCommand,
+	"builtin.steps.base_image": base_image.ExecuteGetBaseImageCommand,
+	"builtin.steps.find":       find.ExecuteFindCommand,
+	"builtin.steps.get_parent": get_parent.ExecuteGetParent,
+	"builtin.steps.extract":    extract.ExecuteExtractStep,
+	"builtin.steps.userinfo":   userinfo.ExecuteGetProcessUserCommand,
+	"builtin.steps.userid":     userinfo.ExecuteGetUserIdCommand,
 }
 
 func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {

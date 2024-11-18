@@ -20,7 +20,7 @@ type FindStepFormat struct {
 	PostProcessFilter string
 }
 
-func Execute(args map[string]interface{}, client commands.SudoClient) (string, error) {
+func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient) (string, error) {
 	findStepArgs := &FindStepFormat{}
 	err := mapstructure.Decode(args, findStepArgs)
 	if err != nil {

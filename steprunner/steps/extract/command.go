@@ -17,7 +17,7 @@ type ExtractStepFormat struct {
 	Paths string
 }
 
-func Execute(args map[string]interface{}, client commands.SudoClient) (string, error) {
+func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (string, error) {
 	extractStepArgs := &ExtractStepFormat{}
 	err := mapstructure.Decode(args, extractStepArgs)
 	if err != nil {
