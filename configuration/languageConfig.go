@@ -11,6 +11,7 @@ type LanguageConfig struct {
 	VersionFlag       string `yaml:"version_flag"`
 	VersionRegex      string `yaml:"version_regex"`
 	BaseImageProvider string `yaml:"base_image_provider"`
+	ArtifactType      string `yaml:"artifact_type"`
 }
 
 func GetLanguageConfig(language string) (LanguageConfig, error) {

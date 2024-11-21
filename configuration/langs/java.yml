@@ -2,3 +2,4 @@ language: java
 version_flag: -version
 version_regex: openjdk version "(\d+\.\d+\.\d+)"
 base_image_provider: eclipse-temurin
+artifact_type: jar

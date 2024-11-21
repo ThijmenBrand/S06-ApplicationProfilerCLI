@@ -28,4 +28,12 @@ steps:
   #   builtin.steps.pkg:
   #     os: "{{ os_info }}"
 
+  - name: Get PID
+    builtin.steps.pidscan:
+      language: "{{ application.language }}"
+    out: PID
 
+  - name: Get used port
+    builtin.steps.portscan:
+      pid: "{{ PID }}"
+    out: port
