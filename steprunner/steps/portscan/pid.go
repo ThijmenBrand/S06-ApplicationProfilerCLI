@@ -9,7 +9,7 @@ import (
 )
 
 type PidStepFormat struct {
-	Language string
+	Language string `yaml:"language"`
 }
 
 func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
@@ -35,11 +35,12 @@ func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoC
 
 func BuildScanCommand(langConf configuration.LanguageConfig) (string, error) {
 	commandBuilder := commandbuilder.GetCommandBuilder()
-	commandBuilder.SetCommand("ps aux")
+	commandBuilder.SetCommand("ps axo pid,command")
 	commandBuilder.AddPipe()
-	//use linux.yml to get language artifact for command
 	commandBuilder.AddParameter("grep -i -E '%s'", langConf.ArtifactType)
 	commandBuilder.AddPipe()
 	commandBuilder.AddParameter("grep -v grep")
+	commandBuilder.AddPipe()
+	commandBuilder.AddParameter("awk '{print $1}'")
 	return commandBuilder.Build(), nil
 }

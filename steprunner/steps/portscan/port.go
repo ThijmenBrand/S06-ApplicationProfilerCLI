@@ -1,6 +1,7 @@
 package portscan
 
 import (
+	"strings"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/utils"
@@ -17,7 +18,7 @@ func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.Sudo
 		return "", err
 	}
 
-	command := BuildPortcommand(portArgs.Pid)
+	command := BuildPortcommand(strings.TrimSpace(portArgs.Pid))
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
@@ -28,11 +29,13 @@ func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.Sudo
 
 func BuildPortcommand(pid string) string {
 	commandBuilder := commandbuilder.GetCommandBuilder()
-	commandBuilder.SetCommand("ss")
-	commandBuilder.AddParameter("-tulnp")
+	commandBuilder.SetCommand("ss -tulnp")
 	commandBuilder.AddPipe()
-	//use output of other command to get PID
 	commandBuilder.AddParameter("grep '%s'", pid)
+	commandBuilder.AddPipe()
+	commandBuilder.AddParameter("awk '{print $5}'")
+	commandBuilder.AddPipe()
+	commandBuilder.AddParameter("awk -F':' '{print $NF}'")
 
 	return commandBuilder.Build()
 }

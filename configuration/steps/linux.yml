@@ -13,7 +13,7 @@ steps:
 
   - name: Get PID
     builtin.steps.pidscan:
-      artifact: "{{ application.language }}" #not sure if application.artifact_type instead
+      language: "{{ application.language }}"
     out: PID
 
   - name: Get used port
