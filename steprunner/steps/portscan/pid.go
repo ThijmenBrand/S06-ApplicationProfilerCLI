@@ -1,23 +1,30 @@
 package portscan
 
 import (
+	"fmt"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
+	"sue.com/application-profiler/configuration"
 	"sue.com/application-profiler/utils"
 )
 
-type ScanStepFormat struct {
-	File string
+type PidStepFormat struct {
+	Language string
 }
 
-func ExecutePid(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
-	scanArgs := &ScanStepFormat{}
-	err := utils.FillStruct(args, scanArgs)
+func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+	pidArgs := &PidStepFormat{}
+	err := utils.FillStruct(args, pidArgs)
 	if err != nil {
 		return "", err
 	}
 
-	command := BuildScanCommand(scanArgs.File)
+	languageConfig, err := configuration.GetLanguageConfig(pidArgs.Language)
+	if err != nil {
+		return "", fmt.Errorf("could not get language config for %s", pidArgs.Language)
+	}
+
+	command, err := BuildScanCommand(languageConfig)
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
@@ -26,16 +33,13 @@ func ExecutePid(args map[string]interface{}, sudoClient commands.SudoClient) (st
 	return output, nil
 }
 
-func BuildScanCommand(file string) string {
+func BuildScanCommand(langConf configuration.LanguageConfig) (string, error) {
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("ps aux")
-	//pipe waiting for merge
-	//commandBuilder.AddPipe()
-
+	commandBuilder.AddPipe()
 	//use linux.yml to get language artifact for command
-	//commandBuilder.AddParameter("grep -i -E '%s'", escapedPartialMatch)
-
-	//commandBuilder.AddPipe()
-	//commandBuilder.AddParameter("grep -v grep")
-	return commandBuilder.Build()
+	commandBuilder.AddParameter("grep -i -E '%s'", langConf.ArtifactType)
+	commandBuilder.AddPipe()
+	commandBuilder.AddParameter("grep -v grep")
+	return commandBuilder.Build(), nil
 }

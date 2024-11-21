@@ -10,12 +10,13 @@ steps:
   - name: Get user id
     builtin.steps.userid:
       username: "{{ username }}"
-  - name: "Get PID"
-    builtin.steps.portscan.pid:
-      artifact: "{{ application.language.artifact_type }}" #not sure if application.artifact_type instead
+
+  - name: Get PID
+    builtin.steps.pidscan:
+      artifact: "{{ application.language }}" #not sure if application.artifact_type instead
     out: PID
 
-  - name: "Get used port"
-    builtin.steps.portscan.port:
-      pid: "{{ PID }}" #get jar for java maybe use java.yml
+  - name: Get used port
+    builtin.steps.portscan:
+      pid: "{{ PID }}"
     out: port

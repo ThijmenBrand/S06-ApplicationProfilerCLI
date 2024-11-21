@@ -6,6 +6,7 @@ import (
 	"sue.com/application-profiler/commands"
 	base_image "sue.com/application-profiler/steprunner/steps/baseImage"
 	"sue.com/application-profiler/steprunner/steps/cat"
+	"sue.com/application-profiler/steprunner/steps/portscan"
 	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
@@ -21,6 +22,8 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.base_image": base_image.ExecuteGetBaseImageCommand,
 	"builtin.steps.userinfo":   userinfo.ExecuteGetProcessUserCommand,
 	"builtin.steps.userid":     userinfo.ExecuteGetUserIdCommand,
+	"builtin.steps.pidscan":    portscan.ExecuteGetPidCommand,
+	"builtin.steps.portscan":   portscan.ExecuteGetPortCommand,
 }
 
 func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {

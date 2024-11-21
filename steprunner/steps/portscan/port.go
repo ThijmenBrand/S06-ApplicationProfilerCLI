@@ -7,17 +7,17 @@ import (
 )
 
 type PortStepFormat struct {
-	File string
+	Pid string `yaml:"PID"`
 }
 
-func ExecutePort(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
-	scanArgs := &ScanStepFormat{}
-	err := utils.FillStruct(args, scanArgs)
+func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+	portArgs := &PortStepFormat{}
+	err := utils.FillStruct(args, portArgs)
 	if err != nil {
 		return "", err
 	}
 
-	command := BuildPortcommand(scanArgs.File)
+	command := BuildPortcommand(portArgs.Pid)
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
@@ -26,15 +26,13 @@ func ExecutePort(args map[string]interface{}, sudoClient commands.SudoClient) (s
 	return output, nil
 }
 
-func BuildPortcommand(file string) string {
+func BuildPortcommand(pid string) string {
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("ss")
 	commandBuilder.AddParameter("-tulnp")
-	//pipe waiting for merge
-	//commandBuilder.AddPipe()
-
+	commandBuilder.AddPipe()
 	//use output of other command to get PID
-	//commandBuilder.AddParameter("grep '%s'", pid)
+	commandBuilder.AddParameter("grep '%s'", pid)
 
 	return commandBuilder.Build()
 }
