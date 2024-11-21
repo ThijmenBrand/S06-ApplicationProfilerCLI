@@ -22,20 +22,22 @@ type FindStepFormat struct {
 	PostProcessFilter string
 }
 
-func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient) (string, error) {
+func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient) (string, string, error) {
 	findStepArgs := &FindStepFormat{}
 	err := mapstructure.Decode(args, findStepArgs)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	combinedOutput := ""
 	firstPassed := false
+	var failedToScan []string
 	for _, location := range findStepArgs.ScanLocations {
 		command := BuildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
 		output, err := client.RunCommand(command)
 		if err != nil {
 			log.Warnf("Skipping due to failure to run scan on '%s'. %s\n", location, err.Error())
+			failedToScan = append(failedToScan, location)
 			continue
 		}
 
@@ -55,7 +57,7 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		for _, row := range rawOutputs {
 			isMatch, err := utils.CheckRegexMatch(row, findStepArgs.PostProcessFilter)
 			if err != nil {
-				return "", fmt.Errorf("Failed process filter regex: %s", err.Error())
+				return "", "", fmt.Errorf("failed process filter regex: %s", err.Error())
 			}
 			if isMatch {
 				combinedOutput += row + "\n"
@@ -63,7 +65,14 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		}
 	}
 
-	return combinedOutput, nil
+	failureSummary := ""
+	if len(failedToScan) > 0 {
+		failureSummary = "failed to scan the following paths:\n - "
+		failureSummary += strings.Join(failedToScan, "\n - ")
+		failureSummary += "\n see logs for details."
+	}
+
+	return combinedOutput, failureSummary, nil
 }
 
 func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, PruneFinds bool, TargetTypes []string) string {

@@ -11,20 +11,20 @@ type UserIdStepFormat struct {
 	Username string `yaml:"username"`
 }
 
-func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, string, error) {
 	userIdArgs := &UserIdStepFormat{}
 	err := mapstructure.Decode(args, userIdArgs)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	command := createUserIdCommand(userIdArgs.Username)
 	userId, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
-	return userId, nil
+	return userId, "", nil
 }
 
 func createUserIdCommand(username string) string {

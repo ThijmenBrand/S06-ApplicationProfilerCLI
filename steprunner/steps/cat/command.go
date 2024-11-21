@@ -11,20 +11,20 @@ type CatStepFormat struct {
 	File string
 }
 
-func ExecuteCatCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func ExecuteCatCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, string, error) {
 	catArgs := &CatStepFormat{}
 	err := mapstructure.Decode(args, catArgs)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	command := BuildCatCommand(catArgs.File)
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
-	return output, nil
+	return output, "", nil
 }
 
 func BuildCatCommand(file string) string {

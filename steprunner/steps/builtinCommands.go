@@ -12,12 +12,21 @@ import (
 	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
+type StepStatus uint32
+
+const SuccessStatus StepStatus = 0
+const SomeFailureStatus StepStatus = 1
+const FailureStatus StepStatus = 2
+
 type StepOutput struct {
-	StepName string
-	Output   string
+	StepName       string
+	StepType       string
+	StepStatus     StepStatus
+	Output         string
+	FailureSummary string
 }
 
-type StepFunc func(map[string]interface{}, commands.SudoClient) (string, error)
+type StepFunc func(map[string]interface{}, commands.SudoClient) (string, string, error)
 
 var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.cat":             cat.ExecuteCatCommand,
@@ -29,19 +38,32 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.userid":          userinfo.ExecuteGetUserIdCommand,
 }
 
-func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
+func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
 	stepFunc, ok := NameCommandMap[stepType]
 	if !ok {
 		return nil, fmt.Errorf("could not find step type %s", stepType)
 	}
 
-	funcResult, err := stepFunc(vars, client)
+	funcResult, failureSummary, err := stepFunc(vars, client)
 	if err != nil {
 		return nil, err
 	}
 
+	stepStatus := SuccessStatus
+	if funcResult == "" {
+		stepStatus = FailureStatus
+		failureSummary = "no output made. see logs for details."
+	} else if failureSummary != "" {
+		stepStatus = SomeFailureStatus
+	} else {
+		failureSummary = "sucessful"
+	}
+
 	return &StepOutput{
-		StepName: stepType,
-		Output:   funcResult,
+		StepName:       stepName,
+		StepType:       stepType,
+		StepStatus:     stepStatus,
+		Output:         funcResult,
+		FailureSummary: failureSummary,
 	}, nil
 }

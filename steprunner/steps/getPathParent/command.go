@@ -14,14 +14,14 @@ type GetParentStepFormat struct {
 	Row        int
 }
 
-func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient) (string, error) {
+func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient) (string, string, error) {
 	// Client is 'nil-ed' since is not used.
 	_ = client
 
 	getParentStepArgs := &GetParentStepFormat{}
 	err := mapstructure.Decode(args, getParentStepArgs)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	paths := strings.Split(getParentStepArgs.PathsInput, "\n")
@@ -35,5 +35,5 @@ func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClien
 		}
 	}
 
-	return output, nil
+	return output, "", nil
 }

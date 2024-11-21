@@ -18,22 +18,22 @@ type ExtractStepFormat struct {
 	Paths string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (string, error) {
+func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (string, string, error) {
 	extractStepArgs := &ExtractStepFormat{}
 	err := mapstructure.Decode(args, extractStepArgs)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	sftpClient, err := sftp.NewClient(client.Client.Client)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	defer sftpClient.Close()
 
 	exPath, err := utils.GetProgramPath()
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	rootTempDir := filepath.Join(exPath, "temp")
@@ -41,12 +41,13 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 	if _, err := os.Stat(rootTempDir); !os.IsNotExist(err) {
 		err = os.RemoveAll(rootTempDir)
 		if err != nil {
-			return "", err
+			return "", "", err
 		}
 	}
 
 	pathList := strings.Split(extractStepArgs.Paths, "\n")
 	destPathList := ""
+	var skippedPaths []string
 	for _, path := range pathList {
 		if path == "" {
 			continue
@@ -60,6 +61,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 				"path":  path,
 				"error": err.Error(),
 			}).Warnln("skipping. SFTP error.")
+			skippedPaths = append(skippedPaths, path)
 			continue
 		}
 
@@ -74,11 +76,20 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 				"path":  path,
 				"error": err.Error(),
 			}).Warnln("skipping. failed to create dir(s).")
+			skippedPaths = append(skippedPaths, path)
 			continue
 		}
 
 		copyRemoteFile(sftpClient, path, destPath)
 		destPathList += path + "\n"
 	}
-	return destPathList, err
+
+	failureSummary := ""
+	if len(skippedPaths) > 0 {
+		failureSummary = "Skipped the following paths:\n - "
+		failureSummary += strings.Join(skippedPaths, "\n - ")
+		failureSummary += "\n see logs for details."
+	}
+
+	return destPathList, failureSummary, err
 }

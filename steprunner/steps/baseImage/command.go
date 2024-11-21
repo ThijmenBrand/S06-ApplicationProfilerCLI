@@ -16,34 +16,34 @@ type BaseImageParams struct {
 	Test     map[string]string
 }
 
-func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, string, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := mapstructure.Decode(args, baseImageArgs)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	languageConfig, err := configuration.GetLanguageConfig(baseImageArgs.Language)
 	if err != nil {
-		return "", fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
+		return "", "", fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
 	}
 
 	command, err := BuildCommand(languageConfig)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	//TODO: use fallback version if version is not found
 	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
 	if err != nil {
-		return "", fmt.Errorf("could not find version in output")
+		return "", "", fmt.Errorf("could not find version in output")
 	}
 
-	return version, nil
+	return version, "", nil
 }
 
 func BuildCommand(langConf configuration.LanguageConfig) (string, error) {

@@ -4,7 +4,6 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
 	"sue.com/application-profiler/utils"
 )
@@ -33,6 +32,13 @@ func ParseSteps(client commands.SudoClient) {
 			}
 
 			if !result {
+				stepOutput = append(stepOutput, &steps.StepOutput{
+					StepName:       parsedStep.Name,
+					StepType:       "-",
+					StepStatus:     steps.SomeFailureStatus,
+					Output:         "-",
+					FailureSummary: "step skipped. conditional not passing.",
+				})
 				continue
 			}
 		}
@@ -45,7 +51,9 @@ func ParseSteps(client commands.SudoClient) {
 		stepOutput = append(stepOutput, output)
 	}
 
-	docker.BuildImage(stepOutput)
+	steps.BuildSummary(stepOutput)
+
+	// docker.BuildImage(stepOutput)
 }
 
 func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
@@ -55,7 +63,7 @@ func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config m
 			vars = nil
 		}
 
-		output, err := steps.RunBuiltinCommand(stepType, vars, config, client)
+		output, err := steps.RunBuiltinCommand(step.Name, stepType, vars, config, client)
 		if err != nil {
 			return nil, err
 		}
