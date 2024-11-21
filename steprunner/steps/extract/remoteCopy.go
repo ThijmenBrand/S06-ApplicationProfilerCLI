@@ -27,17 +27,23 @@ func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath strin
 		if file.IsDir() {
 			err := os.MkdirAll(localPath, os.ModePerm)
 			if err != nil {
-				return fmt.Errorf("Failed to create '%s' directory: %v", localPath, err)
+				return fmt.Errorf("failed to create '%s' directory: %v", localPath, err)
 			}
 			err = copyRemoteDirectory(sftpClient, remotePath, localPath)
 			if err != nil {
-				log.Warnf("Skipping '%s' due to error: %v\n", localPath, err)
+				log.WithFields(log.Fields{
+					"path":  localPath,
+					"error": err.Error(),
+				}).Warnln("skipping directory due to error.")
 				continue
 			}
 		} else {
 			err := copyRemoteFile(sftpClient, remotePath, localPath)
 			if err != nil {
-				log.Warnf("Skipping '%s' due to error: %v\n", localPath, err)
+				log.WithFields(log.Fields{
+					"path":  localPath,
+					"error": err.Error(),
+				}).Warnf("skipping file due to error.")
 				continue
 			}
 		}

@@ -38,17 +38,16 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 	rootTempDir := filepath.Join(exPath, "temp")
 	// Check if temp dir already exists, if so deletes it for it to be overwritten.
-	// if _, err := os.Stat(rootTempDir); !os.IsNotExist(err) {
-	// 	err = os.RemoveAll(rootTempDir)
-	// 	if err != nil {
-	// 		return "",err
-	// 	}
-	// }
+	if _, err := os.Stat(rootTempDir); !os.IsNotExist(err) {
+		err = os.RemoveAll(rootTempDir)
+		if err != nil {
+			return "", err
+		}
+	}
 
 	pathList := strings.Split(extractStepArgs.Paths, "\n")
 	destPathList := ""
 	for _, path := range pathList {
-		errLogLead := "Skipping '" + path + "'."
 		if path == "" {
 			continue
 		}
@@ -57,14 +56,20 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 		info, err := sftpClient.Stat(path)
 		if err != nil {
-			log.Warnf("%s SFTP error: %v\n", errLogLead, err)
+			log.WithFields(log.Fields{
+				"path":  path,
+				"error": err.Error(),
+			}).Warnln("skipping file. SFTP error.")
 			continue
 		}
 
 		if info.IsDir() {
 			err := os.MkdirAll(destPath, os.ModePerm)
 			if err != nil {
-				log.Warnf("%s Failed to create dir(s): %v\n", errLogLead, err)
+				log.WithFields(log.Fields{
+					"path":  path,
+					"error": err.Error(),
+				}).Warnln("skipping directory. failed to create dir(s).")
 				continue
 			}
 			copyRemoteDirectory(sftpClient, path, destPath)
@@ -72,7 +77,10 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		} else {
 			err := os.MkdirAll(filepath.Dir(destPath), os.ModePerm)
 			if err != nil {
-				log.Warnf("%s Failed to create dir(s): %v\n", errLogLead, err)
+				log.WithFields(log.Fields{
+					"path":  path,
+					"error": err.Error(),
+				}).Warnln("skipping directory. failed to create dir(s).")
 				continue
 			}
 			copyRemoteFile(sftpClient, path, destPath)
