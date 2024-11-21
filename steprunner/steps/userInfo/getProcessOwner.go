@@ -30,9 +30,8 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient comman
 
 func createUserProcessCommand(startupCommand string) string {
 	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
-
 	commandBuilder := commandbuilder.GetCommandBuilder()
-	commandBuilder.SetCommand("ps aux")
+	commandBuilder.SetCommand("ps axo user:20,command")
 	commandBuilder.AddPipe()
 	commandBuilder.AddParameter("grep -i -E '%s'", escapedPartialMatch)
 	commandBuilder.AddPipe()
