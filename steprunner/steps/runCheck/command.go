@@ -34,7 +34,7 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 	}
 
 	if compareProcess(runCheckArgs.StartupCommand, output) {
-		return "", fmt.Errorf("command did not find expected process")
+		return "", fmt.Errorf("unable to find expected process, please use the startcommand to run your application and then restart the profiler")
 	}
 
 	return output, nil
