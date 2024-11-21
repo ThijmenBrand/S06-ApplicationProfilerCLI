@@ -20,10 +20,6 @@ steps:
     builtin.steps.userid:
       username: "{{ username }}"
 
-  #- name: "Extract Files"
-  #  builtin.steps.extract:
-  #    paths: '{{ application.app_path }}'
-
   # - name: "Run os specific command"
   #   builtin.steps.pkg:
   #     os: "{{ os_info }}"
@@ -37,3 +33,7 @@ steps:
     builtin.steps.portscan:
       pid: "{{ PID }}"
     out: port
+
+  - name: "Extract Files"
+    builtin.steps.extract:
+      paths: '{{ application.app_path }}'
