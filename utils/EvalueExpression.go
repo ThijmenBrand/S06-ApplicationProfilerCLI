@@ -5,6 +5,10 @@ import (
 )
 
 func EvaluateExpression(expression string) (bool, error) {
+	if expression == "" {
+		return true, nil
+	}
+
 	eval := goval.NewEvaluator()
 	result, err := eval.Evaluate(expression, nil, nil)
 	if err != nil {

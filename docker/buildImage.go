@@ -7,6 +7,8 @@ import (
 )
 
 func BuildImage(output []*steps.StepOutput) error {
+	fmt.Println()
+	fmt.Println("---- [ Printing Step Outputs ] ----")
 	for _, step := range output {
 		fmt.Println(step.StepName, step.Output)
 	}

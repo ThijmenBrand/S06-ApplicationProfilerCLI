@@ -13,3 +13,15 @@ func RunRegex(input string, pattern string) (string, error) {
 	}
 	return matches[1], nil
 }
+
+func CheckRegexMatch(input string, pattern string) (bool, error) {
+	match, err := regexp.MatchString(pattern, input)
+	if err != nil {
+		return false, fmt.Errorf("Faulty Regex: " + err.Error())
+	}
+	if match {
+		return true, nil
+	} else {
+		return false, nil
+	}
+}

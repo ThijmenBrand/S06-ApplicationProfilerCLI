@@ -42,7 +42,6 @@ func ParseSteps(client commands.SudoClient) {
 			log.Errorf("Error running step %s: %s\n", step.Name, err)
 			break
 		}
-
 		stepOutput = append(stepOutput, output)
 	}
 

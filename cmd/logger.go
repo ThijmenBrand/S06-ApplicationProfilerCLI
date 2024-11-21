@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/mattn/go-colorable"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
@@ -17,8 +18,9 @@ func (f *PlainFormatter) Format(entry *log.Entry) ([]byte, error) {
 }
 
 func toggleDebug(cmd *cobra.Command, args []string) {
-	logFormatter := &log.TextFormatter{}
+	logFormatter := &log.TextFormatter{ForceColors: true}
 	log.SetFormatter(logFormatter)
+	log.SetOutput(colorable.NewColorableStdout())
 
 	if debug {
 		log.Info("Debug logs enabled")
