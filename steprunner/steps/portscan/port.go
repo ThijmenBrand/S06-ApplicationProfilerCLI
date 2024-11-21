@@ -1,10 +1,10 @@
 package portscan
 
 import (
+	"github.com/go-viper/mapstructure/v2"
 	"strings"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
-	"sue.com/application-profiler/utils"
 )
 
 type PortStepFormat struct {
@@ -13,7 +13,7 @@ type PortStepFormat struct {
 
 func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	portArgs := &PortStepFormat{}
-	err := utils.FillStruct(args, portArgs)
+	err := mapstructure.Decode(args, portArgs)
 	if err != nil {
 		return "", err
 	}

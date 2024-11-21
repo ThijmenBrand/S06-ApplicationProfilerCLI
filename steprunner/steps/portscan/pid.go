@@ -2,10 +2,10 @@ package portscan
 
 import (
 	"fmt"
+	"github.com/go-viper/mapstructure/v2"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/configuration"
-	"sue.com/application-profiler/utils"
 )
 
 type PidStepFormat struct {
@@ -14,7 +14,7 @@ type PidStepFormat struct {
 
 func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	pidArgs := &PidStepFormat{}
-	err := utils.FillStruct(args, pidArgs)
+	err := mapstructure.Decode(args, pidArgs)
 	if err != nil {
 		return "", err
 	}
