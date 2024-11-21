@@ -3,6 +3,7 @@ package runCheck
 import (
 	"fmt"
 	"github.com/go-viper/mapstructure/v2"
+	"strings"
 	"sue.com/application-profiler/configuration"
 
 	"sue.com/application-profiler/commands"
@@ -32,7 +33,7 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 		return "", err
 	}
 
-	if output != runCheckArgs.StartupCommand {
+	if compareProcess(runCheckArgs.StartupCommand, output) {
 		return "", fmt.Errorf("command did not find expected process")
 	}
 
@@ -45,5 +46,17 @@ func BuildCatCommand(langConf configuration.LanguageConfig) (string, error) {
 	commandBuilder.AddParameter(langConf.Language)
 	commandBuilder.AddPipe()
 	commandBuilder.AddParameter("head -n 1")
+
 	return commandBuilder.Build(), nil
+}
+
+func compareProcess(startupCommand string, outputProcess string) bool {
+	startupCommand = strings.TrimSpace(startupCommand)
+	outputParts := strings.Fields(outputProcess)
+	outputProcess = strings.Join(outputParts[1:], " ")
+	outputProcess = strings.TrimSpace(outputProcess)
+	if strings.Compare(startupCommand, outputProcess) != 0 {
+		return true
+	}
+	return false
 }
