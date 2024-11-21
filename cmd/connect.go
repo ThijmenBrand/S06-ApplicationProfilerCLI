@@ -3,8 +3,10 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/melbahja/goph"
+	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
@@ -24,16 +26,16 @@ var passwordFlag bool
 
 // connectCmd represents the connect command
 var connectCmd = &cobra.Command{
-	Use:   "connect",
-	Short: "Connect to server from config file or command",
+	PreRun: toggleDebug,
+	Use:    "connect",
+	Short:  "Connect to server from config file or command",
 	Long: `This command connects to a remote server using the config.yaml file inside the root folder of this application.
 
 Alternatively you can use --ip/-ip, --port/-port, --user/-u to connect.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		err := runConnect()
 		if err != nil {
-			fmt.Println("Error running connect command:", err)
-			os.Exit(1)
+			log.Fatalf("Error running connect command: %s", err)
 		}
 	},
 }
@@ -53,7 +55,7 @@ func init() {
 	//ssh path flag
 	flagSet.StringVarP(&privateKeyPath, "key", "k", viper.GetString("server.privateKey"), "Path to SSH private key file")
 	flagSet.StringVarP(&privateKeyPhrase, "phrase", "f", viper.GetString(""), "Phrase for SSH key")
-	flagSet.IntVarP(&timeout, "timeout", "d", viper.GetInt("server.timeout"), "Timeout duration (in seconds) for the SSH connection")
+	flagSet.IntVarP(&timeout, "timeout", "t", viper.GetInt("server.timeout"), "Timeout duration (in seconds) for the SSH connection")
 
 	// Bind flags to the command
 	connectCmd.Flags().AddFlagSet(flagSet)
@@ -67,9 +69,9 @@ func parseConfig() {
 
 	//read config file
 	if err := viper.ReadInConfig(); err != nil {
-		fmt.Printf("Error reading config file: %v\n", err)
+		log.Fatalf("Error reading config file: %s\n", err)
 	} else {
-		fmt.Println("Config file loaded successfully.")
+		log.Info("Config file loaded successfully.")
 	}
 
 	//default values without config file
@@ -95,7 +97,7 @@ func runConnect() error {
 		if expandedKeyPath != "" {
 			key, err := goph.Key(expandedKeyPath, privateKeyPhrase)
 			if err != nil {
-				fmt.Printf("failed to create key authentication: %v\n", err)
+				log.Warnf("failed to create key authentication: %v\n", err)
 			} else {
 				authMethods = append(authMethods, key) //add key to methods
 			}
@@ -105,22 +107,23 @@ func runConnect() error {
 	//password
 	password = os.Getenv(viper.GetString("env.password"))
 	if password == "" {
-		fmt.Println("password is empty")
+		log.Warn("password is empty")
+	} else {
+		pwd := goph.Password(password)
+		authMethods = append(authMethods, pwd)
 	}
-	pwd := goph.Password(password)
-	authMethods = append(authMethods, pwd)
 
 	//client
 	var sudoClient commands.SudoClient
 	sudoClient.SetPassword(password)
 	for _, auth := range authMethods {
-	//try key first then password
-	sudoClient.Client, err = goph.New(username, serverIP, auth)
-	if err == nil {
-		fmt.Println("connected successfully")
-		break
-	}
-	fmt.Printf("authentication method failed: %v", err)
+		//try key first then password
+		sudoClient.Client, err = goph.New(username, serverIP, auth)
+		if err == nil {
+			log.Info("connected successfully")
+			break
+		}
+		log.Fatalf("authentication method failed: %s", err)
 	}
 
 	if err != nil {
@@ -144,7 +147,7 @@ func getKeyPath() string {
 	if privateKeyPath[0] == '~' {
 		homeDir, err := os.UserHomeDir()
 		if err != nil {
-			fmt.Printf("failed to get home directory: %v\n", err)
+			log.Errorf("failed to get home directory: %v\n", err)
 			privateKeyPath = "" //clear so no other attempts
 		} else {
 			privateKeyPath = filepath.Join(homeDir, privateKeyPath[2:]) //turn ~ to home dir
@@ -156,7 +159,7 @@ func getKeyPath() string {
 	//expand env
 	expandedKeyPath, err := filepath.Abs(privateKeyPath)
 	if err != nil {
-		fmt.Printf("failed to get absolute path: %v\n", err)
+		log.Errorf("failed to get absolute path: %v\n", err)
 		expandedKeyPath = "" //clear so no other attempts
 	}
 	return expandedKeyPath

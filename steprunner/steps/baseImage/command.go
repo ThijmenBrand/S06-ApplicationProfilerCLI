@@ -14,7 +14,7 @@ type BaseImageParams struct {
 	Test     map[string]string
 }
 
-func Execute(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := utils.FillStruct(args, baseImageArgs)
 	if err != nil {
