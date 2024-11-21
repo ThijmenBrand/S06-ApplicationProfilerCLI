@@ -9,6 +9,7 @@ import (
 	"sue.com/application-profiler/steprunner/steps/extract"
 	"sue.com/application-profiler/steprunner/steps/find"
 	get_parent "sue.com/application-profiler/steprunner/steps/getPathParent"
+	"sue.com/application-profiler/steprunner/steps/runCheck"
 	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
@@ -27,6 +28,7 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.extract":         extract.ExecuteExtractStep,
 	"builtin.steps.userinfo":        userinfo.ExecuteGetProcessUserCommand,
 	"builtin.steps.userid":          userinfo.ExecuteGetUserIdCommand,
+	"builtin.steps.runcheck":        runCheck.ExecuteRunCheckCommand,
 }
 
 func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {

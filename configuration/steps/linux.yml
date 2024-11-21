@@ -6,6 +6,11 @@ steps:
   #   condition: "{{application.language}} == 'java'"
   #   builtin.steps.some_action:
 
+  - name: Check process running
+    builtin.steps.runcheck:
+      language: "{{ application.language }}"
+      startupCommand: "{{ application.start_command }}"
+
   - name: Get user infomation
     builtin.steps.userinfo:
       startupCommand: "{{ application.start_command }}"
@@ -15,10 +20,12 @@ steps:
     builtin.steps.userid:
       username: "{{ username }}"
 
-  - name: "Extract Files"
-    builtin.steps.extract:
-      paths: '{{ application.app_path }}'
+  #- name: "Extract Files"
+  #  builtin.steps.extract:
+  #    paths: '{{ application.app_path }}'
 
   # - name: "Run os specific command"
   #   builtin.steps.pkg:
   #     os: "{{ os_info }}"
+
+
