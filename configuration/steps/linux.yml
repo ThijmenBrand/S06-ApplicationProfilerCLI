@@ -16,6 +16,16 @@ steps:
     builtin.steps.userid:
       username: "{{ username }}"
 
+  - name: Get PID
+    builtin.steps.pidscan:
+      language: "{{ application.language }}"
+    out: PID
+
+  - name: Get used port
+    builtin.steps.portscan:
+      pid: "{{ PID }}"
+    out: port
+
   - name: "Find Files"
     condition: '"{{ application.language }}" == "java"'
     builtin.steps.find:
@@ -31,13 +41,3 @@ steps:
   # - name: "Run os specific command"
   #   builtin.steps.pkg:
   #     os: "{{ os_info }}"
-
-  - name: Get PID
-    builtin.steps.pidscan:
-      language: "{{ application.language }}"
-    out: PID
-
-  - name: Get used port
-    builtin.steps.portscan:
-      pid: "{{ PID }}"
-    out: port
