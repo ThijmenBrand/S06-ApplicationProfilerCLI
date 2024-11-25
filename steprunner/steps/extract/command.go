@@ -11,6 +11,7 @@ import (
 	"github.com/pkg/sftp"
 
 	"sue.com/application-profiler/commands"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
@@ -18,22 +19,22 @@ type ExtractStepFormat struct {
 	Paths string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (string, string, error) {
+func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
 	extractStepArgs := &ExtractStepFormat{}
 	err := mapstructure.Decode(args, extractStepArgs)
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	sftpClient, err := sftp.NewClient(client.Client.Client)
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 	defer sftpClient.Close()
 
 	exPath, err := utils.GetProgramPath()
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	rootTempDir := filepath.Join(exPath, "temp")
@@ -41,7 +42,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 	if _, err := os.Stat(rootTempDir); !os.IsNotExist(err) {
 		err = os.RemoveAll(rootTempDir)
 		if err != nil {
-			return "", "", err
+			return ct.GetEmptyCommandOutput(), err
 		}
 	}
 
@@ -84,12 +85,12 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		destPathList += path + "\n"
 	}
 
-	failureSummary := ""
+	failureMessage := ""
 	if len(skippedPaths) > 0 {
-		failureSummary = "Skipped the following paths:\n - "
-		failureSummary += strings.Join(skippedPaths, "\n - ")
-		failureSummary += "\n see logs for details."
+		failureMessage = "Skipped the following paths:\n - "
+		failureMessage += strings.Join(skippedPaths, "\n - ")
+		failureMessage += "\n see logs for details."
 	}
 
-	return destPathList, failureSummary, err
+	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
 }

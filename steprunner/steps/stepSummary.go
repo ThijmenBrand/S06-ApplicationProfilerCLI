@@ -11,7 +11,6 @@ import (
 
 func BuildSummary(output []*StepOutput) error {
 	isDebug := (log.GetLevel() == log.DebugLevel)
-	_ = isDebug
 	fmt.Printf("\n")
 	fmt.Println("[ Step Output & Summary ]")
 
@@ -26,9 +25,9 @@ func BuildSummary(output []*StepOutput) error {
 
 	for index, step := range output {
 		if !isDebug {
-			tbl.AddRow(index+1, step.StepName, strings.TrimSpace(step.Output), formatByStatus(step.FailureSummary, step.StepStatus, true))
+			tbl.AddRow(index+1, step.StepName, strings.TrimSpace(step.Output.RawOutput), formatByStatus(step.Output.FailureMessage, step.StepStatus, true))
 		} else {
-			tbl.AddRow(index+1, step.StepName, step.StepType, strings.TrimSpace(step.Output), formatByStatus(step.FailureSummary, step.StepStatus, true))
+			tbl.AddRow(index+1, step.StepName, step.StepType, strings.TrimSpace(step.Output.RawOutput), formatByStatus(step.Output.FailureMessage, step.StepStatus, true))
 		}
 	}
 
@@ -37,12 +36,15 @@ func BuildSummary(output []*StepOutput) error {
 	return nil
 }
 
-func formatByStatus(text string, status StepStatus, addIcon bool) string {
+func formatByStatus(text string, status RunStatus, addIcon bool) string {
 	icon := ""
 	switch status {
 	case SuccessStatus:
 		if addIcon {
 			icon = "[✓] "
+		}
+		if text == "" {
+			text = "successful"
 		}
 		printer := color.New(color.FgHiGreen).SprintfFunc()
 		return printer(icon + text)
@@ -50,11 +52,17 @@ func formatByStatus(text string, status StepStatus, addIcon bool) string {
 		if addIcon {
 			icon = "[!] "
 		}
+		if text == "" {
+			text = "some failure(s) occured. see logs."
+		}
 		printer := color.New(color.FgHiYellow).SprintfFunc()
 		return printer(icon + text)
 	default:
 		if addIcon {
 			icon = "[X] "
+		}
+		if text == "" {
+			text = "failure(s) occured. see logs."
 		}
 		printer := color.New(color.FgHiRed).SprintfFunc()
 		return printer(icon + text)

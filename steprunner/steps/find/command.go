@@ -10,6 +10,7 @@ import (
 
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
@@ -22,11 +23,11 @@ type FindStepFormat struct {
 	PostProcessFilter string
 }
 
-func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient) (string, string, error) {
+func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
 	findStepArgs := &FindStepFormat{}
 	err := mapstructure.Decode(args, findStepArgs)
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	combinedOutput := ""
@@ -57,7 +58,7 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		for _, row := range rawOutputs {
 			isMatch, err := utils.CheckRegexMatch(row, findStepArgs.PostProcessFilter)
 			if err != nil {
-				return "", "", fmt.Errorf("failed process filter regex: %s", err.Error())
+				return ct.GetEmptyCommandOutput(), fmt.Errorf("failed process filter regex: %s", err.Error())
 			}
 			if isMatch {
 				combinedOutput += row + "\n"
@@ -65,14 +66,14 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		}
 	}
 
-	failureSummary := ""
+	failureMessage := ""
 	if len(failedToScan) > 0 {
-		failureSummary = "failed to scan the following paths:\n - "
-		failureSummary += strings.Join(failedToScan, "\n - ")
-		failureSummary += "\n see logs for details."
+		failureMessage = "failed to scan the following paths:\n - "
+		failureMessage += strings.Join(failedToScan, "\n - ")
+		failureMessage += "\n see logs for details."
 	}
 
-	return combinedOutput, failureSummary, nil
+	return &ct.CommandOutput{RawOutput: combinedOutput, FailureMessage: failureMessage}, nil
 }
 
 func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, PruneFinds bool, TargetTypes []string) string {
@@ -87,7 +88,7 @@ func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, 
 	builder.AddParameter(ScanFlag + " '" + ScanPattern + "'")
 
 	// Add prune flag if configured
-	if PruneFinds == true {
+	if PruneFinds {
 		builder.AddParameter("-prune")
 	}
 

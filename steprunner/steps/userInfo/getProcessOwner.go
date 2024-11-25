@@ -7,26 +7,27 @@ import (
 
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 )
 
 type UserInfoStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, string, error) {
+func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
 	userInfoArgs := &UserInfoStepFormat{}
 	err := mapstructure.Decode(args, userInfoArgs)
 	if err != nil {
-		return "", "", err
+		return &ct.CommandOutput{}, err
 	}
 
 	command := createUserProcessCommand(userInfoArgs.StartupCommand)
 	user, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", "", err
+		return &ct.CommandOutput{}, err
 	}
 
-	return user, "", nil
+	return &ct.CommandOutput{RawOutput: user}, nil
 }
 
 func createUserProcessCommand(startupCommand string) string {

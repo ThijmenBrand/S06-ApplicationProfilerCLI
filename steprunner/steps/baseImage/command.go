@@ -8,6 +8,7 @@ import (
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/configuration"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
@@ -16,34 +17,34 @@ type BaseImageParams struct {
 	Test     map[string]string
 }
 
-func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, string, error) {
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := mapstructure.Decode(args, baseImageArgs)
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	languageConfig, err := configuration.GetLanguageConfig(baseImageArgs.Language)
 	if err != nil {
-		return "", "", fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
+		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
 	}
 
 	command, err := BuildCommand(languageConfig)
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 	//TODO: use fallback version if version is not found
 	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
 	if err != nil {
-		return "", "", fmt.Errorf("could not find version in output")
+		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not find version in output")
 	}
 
-	return version, "", nil
+	return &ct.CommandOutput{RawOutput: version}, nil
 }
 
 func BuildCommand(langConf configuration.LanguageConfig) (string, error) {

@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-viper/mapstructure/v2"
 	"sue.com/application-profiler/commands"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
@@ -14,14 +15,14 @@ type GetParentStepFormat struct {
 	Row        int
 }
 
-func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient) (string, string, error) {
+func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
 	// Client is 'nil-ed' since is not used.
 	_ = client
 
 	getParentStepArgs := &GetParentStepFormat{}
 	err := mapstructure.Decode(args, getParentStepArgs)
 	if err != nil {
-		return "", "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	paths := strings.Split(getParentStepArgs.PathsInput, "\n")
@@ -35,5 +36,5 @@ func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClien
 		}
 	}
 
-	return output, "", nil
+	return &ct.CommandOutput{RawOutput: output}, nil
 }
