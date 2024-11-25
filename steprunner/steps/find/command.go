@@ -36,7 +36,7 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		command := BuildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
 		output, err := client.RunCommand(command)
 		if err != nil {
-			log.Warnf("Skipping due to failure to run scan on '%s'. %s\n", location, err.Error())
+			log.Warnf("skipping path due to failure to run scan on '%s'. %s\n", location, err.Error())
 			failedToScan = append(failedToScan, location)
 			continue
 		}

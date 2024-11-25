@@ -3,7 +3,7 @@ os: Linux
 
 steps:
   - name: "Get java version"
-    condition: '"{{ application.language }}" != "java"'
+    condition: '"{{ application.language }}" == "java"'
     builtin.steps.base_image:
       language: "{{application.language}}"
 

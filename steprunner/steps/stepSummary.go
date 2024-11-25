@@ -12,14 +12,14 @@ import (
 func BuildSummary(output []*StepOutput) error {
 	isDebug := (log.GetLevel() == log.DebugLevel)
 	_ = isDebug
-	fmt.Println()
-	fmt.Println("---- [ Printing Step Outputs ] ----")
+	fmt.Printf("\n")
+	fmt.Println("[ Step Output & Summary ]")
 
 	var tbl table.Table
 	if !isDebug {
-		tbl = table.New("", "name", "output", "status")
+		tbl = table.New("Step", "Name", "Output", "Status")
 	} else {
-		tbl = table.New("", "name", "type", "output", "status")
+		tbl = table.New("Step", "Name", "Type", "Output", "Status")
 	}
 	headerFmt := color.New(color.FgHiCyan, color.Underline).SprintfFunc()
 	tbl.WithHeaderFormatter(headerFmt)
