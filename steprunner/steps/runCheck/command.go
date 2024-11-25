@@ -29,11 +29,12 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 	fmt.Println("looking for: ", escapedPartialMatch)
 	fmt.Println("result is: ", process)
 
-	if len(strings.TrimSpace(process)) == 0 {
-		return "", fmt.Errorf("unable to find expected process, please use the startcommand to run your application and then restart the profiler")
+	output, err := getPid(process)
+	if err != nil {
+		return "", err
 	}
 
-	return process, nil
+	return output, nil
 }
 
 func BuildCatCommand(startupCommand string) string {
@@ -47,4 +48,18 @@ func BuildCatCommand(startupCommand string) string {
 	commandBuilder.AddParameter("head -n 1")
 
 	return commandBuilder.Build()
+}
+
+func getPid(commandResult string) (string, error) {
+	if len(strings.TrimSpace(commandResult)) == 0 {
+		return "", fmt.Errorf("unable to find expected process, please use the startcommand to run your application and then restart the profiler")
+	}
+
+	resultParts := strings.Fields(commandResult)
+	if len(resultParts) > 0 {
+		pid := resultParts[0]
+		return pid, nil
+	} else {
+		return "", fmt.Errorf("process found but no PID, remove running process step and restart profiler")
+	}
 }
