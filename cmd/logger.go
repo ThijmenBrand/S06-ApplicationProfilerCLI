@@ -9,6 +9,7 @@ import (
 )
 
 var debug bool
+var verbose bool
 
 type PlainFormatter struct {
 }
@@ -29,5 +30,10 @@ func toggleDebug(cmd *cobra.Command, args []string) {
 		logFormatter.FullTimestamp = true
 		log.SetFormatter(logFormatter)
 
+	} else if verbose {
+		log.Info("Verbose logs enabled")
+		log.SetLevel(log.InfoLevel)
+	} else {
+		log.SetLevel(log.WarnLevel)
 	}
 }
