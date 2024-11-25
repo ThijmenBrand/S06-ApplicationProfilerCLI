@@ -2,9 +2,10 @@
 os: Linux
 
 steps:
-  # - name: "Get java specific info"
-  #   condition: "{{application.language}} == 'java'"
-  #   builtin.steps.some_action:
+  - name: "Get java version"
+    condition: '"{{ application.language }}" == "java"'
+    builtin.steps.base_image:
+      language: "{{application.language}}"
 
   - name: Get user infomation
     builtin.steps.userinfo:
@@ -14,6 +15,14 @@ steps:
   - name: Get user id
     builtin.steps.userid:
       username: "{{ username }}"
+
+  - name: "Find Files"
+    condition: '"{{ application.language }}" == "java"'
+    builtin.steps.find:
+      scanLocations: ['/user/','/usr/']
+      scanFlag: '-iwholename'
+      scanPattern: '*minecraft_server'
+      targetTypes: ['d']
 
   - name: "Extract Files"
     builtin.steps.extract:

@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 
@@ -133,7 +132,7 @@ func runConnect() error {
 	defer func(client *goph.Client) {
 		err := client.Close()
 		if err != nil {
-			fmt.Println(err)
+			log.Errorf("error closing client: %s", err)
 		}
 	}(sudoClient.Client)
 
