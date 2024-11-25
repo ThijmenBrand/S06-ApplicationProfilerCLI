@@ -4,14 +4,11 @@ import (
 	"fmt"
 	"github.com/go-viper/mapstructure/v2"
 	"strings"
-	"sue.com/application-profiler/configuration"
-
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 )
 
 type runCheckStepFormat struct {
-	Language       string
 	StartupCommand string `yaml:"startupCommand"`
 }
 
@@ -22,41 +19,32 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 		return "", err
 	}
 
-	languageConfig, err := configuration.GetLanguageConfig(runCheckArgs.Language)
-	if err != nil {
-		return "", fmt.Errorf("could not get language config for %s", runCheckArgs.Language)
-	}
-
-	command, err := BuildCatCommand(languageConfig)
-	output, err := sudoClient.RunCommand(command)
+	command := BuildCatCommand(runCheckArgs.StartupCommand)
+	process, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return "", err
 	}
 
-	if compareProcess(runCheckArgs.StartupCommand, output) {
+	escapedPartialMatch := strings.ReplaceAll(runCheckArgs.StartupCommand, " ", ".*")
+	fmt.Println("looking for: ", escapedPartialMatch)
+	fmt.Println("result is: ", process)
+
+	if len(strings.TrimSpace(process)) == 0 {
 		return "", fmt.Errorf("unable to find expected process, please use the startcommand to run your application and then restart the profiler")
 	}
 
-	return output, nil
+	return process, nil
 }
 
-func BuildCatCommand(langConf configuration.LanguageConfig) (string, error) {
+func BuildCatCommand(startupCommand string) string {
+	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("pgrep -af ")
-	commandBuilder.AddParameter(langConf.Language)
+	commandBuilder.AddParameter(escapedPartialMatch)
+	commandBuilder.AddPipe()
+	commandBuilder.AddParameter("grep -v grep")
 	commandBuilder.AddPipe()
 	commandBuilder.AddParameter("head -n 1")
 
-	return commandBuilder.Build(), nil
-}
-
-func compareProcess(startupCommand string, outputProcess string) bool {
-	startupCommand = strings.TrimSpace(startupCommand)
-	outputParts := strings.Fields(outputProcess)
-	outputProcess = strings.Join(outputParts[1:], " ")
-	outputProcess = strings.TrimSpace(outputProcess)
-	if strings.Compare(startupCommand, outputProcess) != 0 {
-		return true
-	}
-	return false
+	return commandBuilder.Build()
 }

@@ -8,7 +8,6 @@ steps:
 
   - name: Check process running
     builtin.steps.runcheck:
-      language: "{{ application.language }}"
       startupCommand: "{{ application.start_command }}"
 
   - name: Get user infomation
