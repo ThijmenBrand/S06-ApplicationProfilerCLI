@@ -7,6 +7,11 @@ steps:
     builtin.steps.base_image:
       language: "{{application.language}}"
 
+  - name: Running Process check and get PID
+    builtin.steps.runcheck:
+      startupCommand: "{{ application.start_command }}"
+    out: PID
+
   - name: Get user infomation
     builtin.steps.userinfo:
       startupCommand: "{{ application.start_command }}"
@@ -16,10 +21,14 @@ steps:
     builtin.steps.userid:
       username: "{{ username }}"
 
-  - name: Get PID
-    builtin.steps.pidscan:
-      language: "{{ application.language }}"
-    out: PID
+  # - name: "Run os specific command"
+  #   builtin.steps.pkg:
+  #     os: "{{ os_info }}"
+
+  #- name: Get PID
+  #  builtin.steps.pidscan:
+  #    language: "{{ application.language }}"
+  #  out: PID
 
   - name: Get used port
     builtin.steps.portscan:

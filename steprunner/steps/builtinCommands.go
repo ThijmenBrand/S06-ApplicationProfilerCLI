@@ -2,6 +2,7 @@ package steps
 
 import (
 	"fmt"
+	"sue.com/application-profiler/steprunner/steps/checkPid"
 
 	"sue.com/application-profiler/commands"
 	base_image "sue.com/application-profiler/steprunner/steps/baseImage"
@@ -40,8 +41,9 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.extract":         extract.ExecuteExtractStep,
 	"builtin.steps.userinfo":        userinfo.ExecuteGetProcessUserCommand,
 	"builtin.steps.userid":          userinfo.ExecuteGetUserIdCommand,
-	"builtin.steps.pidscan":    portscan.ExecuteGetPidCommand,
-	"builtin.steps.portscan":   portscan.ExecuteGetPortCommand,
+	"builtin.steps.runcheck":        checkPid.ExecuteRunCheckCommand,
+	"builtin.steps.pidscan":         portscan.ExecuteGetPidCommand,
+	"builtin.steps.portscan":        portscan.ExecuteGetPortCommand,
 }
 
 func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
