@@ -6,31 +6,32 @@ import (
 	"strings"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 )
 
 type runCheckStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
 	runCheckArgs := &runCheckStepFormat{}
 	err := mapstructure.Decode(args, runCheckArgs)
 	if err != nil {
-		return "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	command := BuildCatCommand(runCheckArgs.StartupCommand)
 	process, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	output, err := getPid(process)
 	if err != nil {
-		return "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
-	return output, nil
+	return &ct.CommandOutput{RawOutput: output}, nil
 }
 
 func BuildCatCommand(startupCommand string) string {
