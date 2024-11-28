@@ -2,35 +2,37 @@ package portscan
 
 import (
 	"fmt"
+
 	"github.com/go-viper/mapstructure/v2"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	"sue.com/application-profiler/configuration"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 )
 
 type PidStepFormat struct {
 	Language string `yaml:"language"`
 }
 
-func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
 	pidArgs := &PidStepFormat{}
 	err := mapstructure.Decode(args, pidArgs)
 	if err != nil {
-		return "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	languageConfig, err := configuration.GetLanguageConfig(pidArgs.Language)
 	if err != nil {
-		return "", fmt.Errorf("could not get language config for %s", pidArgs.Language)
+		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", pidArgs.Language)
 	}
 
 	command, err := BuildScanCommand(languageConfig)
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
-	return output, nil
+	return &ct.CommandOutput{RawOutput: output}, nil
 }
 
 func BuildScanCommand(langConf configuration.LanguageConfig) (string, error) {
