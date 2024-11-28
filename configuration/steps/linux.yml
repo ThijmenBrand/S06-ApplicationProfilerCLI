@@ -2,9 +2,10 @@
 os: Linux
 
 steps:
-  # - name: "Get java specific info"
-  #   condition: "{{application.language}} == 'java'"
-  #   builtin.steps.some_action:
+  - name: "Get java version"
+    condition: '"{{ application.language }}" == "java"'
+    builtin.steps.base_image:
+      language: "{{application.language}}"
 
   - name: Running Process check and get PID
     builtin.steps.runcheck:
@@ -34,6 +35,18 @@ steps:
       pid: "{{ PID }}"
     out: port
 
+  - name: "Find Files"
+    condition: '"{{ application.language }}" == "java"'
+    builtin.steps.find:
+      scanLocations: ['/user/','/usr/']
+      scanFlag: '-iwholename'
+      scanPattern: '*minecraft_server'
+      targetTypes: ['d']
+
   - name: "Extract Files"
     builtin.steps.extract:
       paths: '{{ application.app_path }}'
+
+  # - name: "Run os specific command"
+  #   builtin.steps.pkg:
+  #     os: "{{ os_info }}"

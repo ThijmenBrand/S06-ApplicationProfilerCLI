@@ -1,30 +1,32 @@
 package portscan
 
 import (
-	"github.com/go-viper/mapstructure/v2"
 	"strings"
+
+	"github.com/go-viper/mapstructure/v2"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 )
 
 type PortStepFormat struct {
 	Pid string `yaml:"PID"`
 }
 
-func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.SudoClient) (string, error) {
+func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
 	portArgs := &PortStepFormat{}
 	err := mapstructure.Decode(args, portArgs)
 	if err != nil {
-		return "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
 	command := BuildPortcommand(strings.TrimSpace(portArgs.Pid))
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return "", err
+		return ct.GetEmptyCommandOutput(), err
 	}
 
-	return output, nil
+	return &ct.CommandOutput{RawOutput: output}, nil
 }
 
 func BuildPortcommand(pid string) string {

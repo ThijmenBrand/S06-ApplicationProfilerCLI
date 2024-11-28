@@ -9,9 +9,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var Verbose bool
-var Debug bool
-
 var rootCmd = &cobra.Command{
 	PreRun: toggleDebug,
 	Use:    "application-profiler",
@@ -30,5 +27,6 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.PersistentFlags().BoolVarP(&debug, "debug", "d", false, "verbose logging")
+	rootCmd.PersistentFlags().BoolVarP(&debug, "debug", "d", false, "enable debug level logging. overrides verbose flag")
+	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "enable verbose logging")
 }

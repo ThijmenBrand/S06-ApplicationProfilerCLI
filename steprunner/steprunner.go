@@ -1,11 +1,15 @@
 package steprunner
 
 import (
+	"time"
+
+	"github.com/briandowns/spinner"
+	"github.com/fatih/color"
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
@@ -18,34 +22,51 @@ func ParseSteps(client commands.SudoClient) {
 	var config map[string]interface{}
 	utils.ParseYamlFromFile("config.yaml", &config)
 
+	sp := spinner.New(spinner.CharSets[11], 100*time.Millisecond)
+	sp.Color("fgHiCyan")
 	for _, step := range stepFile.Steps {
+		// add name to the spinner to the current step
+		sp.Suffix = " Running '" + step.Name + "'\r"
+		sp.Start()
+
+		// substitutes the variables with {{ }} with their values.
 		parsedStep, err := steps.SubstituteStepVariables(step, config)
 		if err != nil {
-			log.Errorf("Error substituting variables: %s\n", err)
+			sp.Stop()
+			log.Errorf("error substituting variables: %s\n", err)
 			break
 		}
 
-		if parsedStep.Condition != "" {
-			result, err := utils.EvaluateExpression(parsedStep.Condition)
-			if err != nil {
-				log.Errorf("Error evaluating expression: %s\n", err)
-				break
-			}
-
-			if !result {
-				continue
-			}
+		// Checks for the 'conditional' field.
+		conditionPass, err := checkStepCondition(parsedStep.Condition)
+		if err != nil {
+			sp.Stop()
+			log.Errorf("error evaluating expression: %s\n", err)
+			break
+		} else if !conditionPass {
+			sp.Stop()
+			log.Infof("skipping step '%s' as conditional not passing.", step.Name)
+			stepOutput = append(stepOutput, getSkippedStepOutput(parsedStep))
+			continue
 		}
 
+		// run and execute the step.
 		output, err := RunStep(parsedStep, client, config)
 		if err != nil {
-			log.Errorf("Error running step %s: %s\n", step.Name, err)
+			sp.Stop()
+			log.Errorf("error running step %s: %s\n", step.Name, err)
 			break
 		}
+
+		// append output of the step to the list
 		stepOutput = append(stepOutput, output)
 	}
+	sp.Stop()
+	color.Green("[✓] finished running steps")
 
-	docker.BuildImage(stepOutput)
+	steps.BuildSummary(stepOutput)
+
+	// docker.BuildImage(stepOutput)
 }
 
 func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
@@ -55,17 +76,46 @@ func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config m
 			vars = nil
 		}
 
-		output, err := steps.RunBuiltinCommand(stepType, vars, config, client)
+		output, err := steps.RunBuiltinCommand(step.Name, stepType, vars, config, client)
 		if err != nil {
 			return nil, err
 		}
 
 		if step.Output != "" {
-			config[step.Output] = output.Output
+			config[step.Output] = output.Output.RawOutput
 		}
 
 		return output, nil
 	}
 
 	return nil, nil
+}
+
+func checkStepCondition(checkStepCondition string) (bool, error) {
+	// Conditional field not filled in or available.
+	if checkStepCondition == "" {
+		return true, nil
+	}
+
+	result, err := utils.EvaluateExpression(checkStepCondition)
+
+	// Expression error.
+	if err != nil {
+		return false, err
+	}
+	// Condition does not pass.
+	if !result {
+		return false, nil
+	}
+	// Condition passes.
+	return true, nil
+}
+
+func getSkippedStepOutput(parsedStep steps.BaseStepDefinition) *steps.StepOutput {
+	return &steps.StepOutput{
+		StepName:   parsedStep.Name,
+		StepType:   "-",
+		StepStatus: steps.SomeFailureStatus,
+		Output:     ct.CommandOutput{FailureMessage: "step skipped. conditional not passing."},
+	}
 }

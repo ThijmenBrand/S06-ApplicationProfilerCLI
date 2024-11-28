@@ -12,14 +12,26 @@ import (
 	get_parent "sue.com/application-profiler/steprunner/steps/getPathParent"
 	"sue.com/application-profiler/steprunner/steps/portscan"
 	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
+
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+)
+
+type RunStatus int
+
+const (
+	SuccessStatus     RunStatus = 0
+	SomeFailureStatus RunStatus = 1
+	FailureStatus     RunStatus = 2
 )
 
 type StepOutput struct {
-	StepName string
-	Output   string
+	StepName   string
+	StepType   string
+	StepStatus RunStatus
+	Output     ct.CommandOutput
 }
 
-type StepFunc func(map[string]interface{}, commands.SudoClient) (string, error)
+type StepFunc func(map[string]interface{}, commands.SudoClient) (*ct.CommandOutput, error)
 
 var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.cat":             cat.ExecuteCatCommand,
@@ -34,19 +46,29 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.portscan":        portscan.ExecuteGetPortCommand,
 }
 
-func RunBuiltinCommand(stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
+func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
 	stepFunc, ok := NameCommandMap[stepType]
 	if !ok {
 		return nil, fmt.Errorf("could not find step type %s", stepType)
 	}
 
-	funcResult, err := stepFunc(vars, client)
+	output, err := stepFunc(vars, client)
 	if err != nil {
 		return nil, err
 	}
 
+	stepStatus := SuccessStatus
+	if output.RawOutput == "" {
+		stepStatus = FailureStatus
+		output.FailureMessage = "no output made. see logs for details."
+	} else if output.FailureMessage != "" {
+		stepStatus = SomeFailureStatus
+	}
+
 	return &StepOutput{
-		StepName: stepType,
-		Output:   funcResult,
+		StepName:   stepName,
+		StepType:   stepType,
+		StepStatus: stepStatus,
+		Output:     *output,
 	}, nil
 }
