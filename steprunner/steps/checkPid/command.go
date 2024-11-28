@@ -1,4 +1,4 @@
-package runCheck
+package checkPid
 
 import (
 	"fmt"
@@ -24,10 +24,6 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 	if err != nil {
 		return "", err
 	}
-
-	escapedPartialMatch := strings.ReplaceAll(runCheckArgs.StartupCommand, " ", ".*")
-	fmt.Println("looking for: ", escapedPartialMatch)
-	fmt.Println("result is: ", process)
 
 	output, err := getPid(process)
 	if err != nil {

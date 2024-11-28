@@ -6,7 +6,7 @@ steps:
   #   condition: "{{application.language}} == 'java'"
   #   builtin.steps.some_action:
 
-  - name: Check process running
+  - name: Running Process check and get PID
     builtin.steps.runcheck:
       startupCommand: "{{ application.start_command }}"
     out: PID
