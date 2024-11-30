@@ -18,9 +18,11 @@ func (s *SudoClient) SetPassword(password string) {
 }
 
 func (g *SudoClient) RunCommand(command string) (string, error) {
-	if g.sudoPassword != "" {
-		command = fmt.Sprintf(`echo %s | sudo --prompt="" -S %s`, g.sudoPassword, command)
+	if g.sudoPassword == "" && !g.checkPasswordlessSudo() {
+		return "", fmt.Errorf("sudo password is empty, and sudo is not passwordless")
 	}
+
+	command = fmt.Sprintf(`echo %s | sudo --prompt="" -S %s`, g.sudoPassword, command)
 
 	log.Debugf("Running command: %s", command)
 
@@ -31,4 +33,13 @@ func (g *SudoClient) RunCommand(command string) (string, error) {
 	}
 
 	return string(output), nil
+}
+
+func (client *SudoClient) checkPasswordlessSudo() bool {
+	_, err := client.Run("sudo -n true")
+	if err != nil {
+		log.Warn("sudo is not passwordless")
+		return false
+	}
+	return true
 }
