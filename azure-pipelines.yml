@@ -16,36 +16,16 @@ variables:
   group: Application-profiler-config
 
 steps:
-#start semgrep
-- checkout: self
-  clean: true
-  fetchDepth: 20
-  persistCredentials: true
-# Replace master with the repository default branch if different.
-- script: |
-    python -m pip install --upgrade pip
-    pip install semgrep
-    if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
-        echo "Semgrep full scan"
-        semgrep ci --no-suppress-errors
-    elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
-        echo "Semgrep diff scan"
-        export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
-        export SEMGREP_BASELINE_REF='origin/master'
-        git fetch origin main:origin/master
-        semgrep ci --no-suppress-errors
-    fi
-  displayName: 'Set up semgrep'
-#end semgrep
+  #gobin path
 - script: |
     mkdir -p '$(GOBIN)'
     echo '##vso[task.prependpath]$(GOBIN)'
   displayName: 'Set up the Go workspace'
-
+  #directory files logging
 - script: |
     ls -la $(system.defaultWorkingDirectory)
   displayName: 'List files in the working directory'
-
+  #build app
 - script: |
     go version
     if [ ! -f go.mod ]; then
@@ -60,3 +40,24 @@ steps:
     go build -v .
   workingDirectory: '$(system.defaultWorkingDirectory)'
   displayName: 'Get dependencies, then build'
+
+  #start semgrep
+- checkout: self
+  clean: true
+  fetchDepth: 20
+  persistCredentials: true
+  # Replace master with the repository default branch if different.
+- script: |
+    python -m pip install --upgrade pip
+    pip install semgrep
+    if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
+        echo "Semgrep full scan"
+        semgrep ci --no-suppress-errors
+    elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
+        echo "Semgrep diff scan"
+        export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
+        export SEMGREP_BASELINE_REF='origin/master'
+        git fetch origin main:origin/master
+        semgrep ci --no-suppress-errors
+    fi
+  displayName: 'Set up and start semgrep'
