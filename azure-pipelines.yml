@@ -34,6 +34,7 @@ steps:
         git fetch origin main:origin/azure-pipelines
         semgrep ci
     fi
+  displayName: 'Set up semgrep'
 #end semgrep
 - script: |
     mkdir -p '$(GOBIN)'
