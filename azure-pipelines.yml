@@ -33,8 +33,8 @@ steps:
     elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
         echo "Semgrep diff scan"
         export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
-        export SEMGREP_BASELINE_REF='origin/main'
-        git fetch origin main:origin/main
+        export SEMGREP_BASELINE_REF='origin/master'
+        git fetch origin main:origin/master
         semgrep ci --no-suppress-errors
     fi
   displayName: 'Install and Run Semgrep'
