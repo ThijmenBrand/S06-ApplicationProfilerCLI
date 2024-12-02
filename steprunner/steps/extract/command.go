@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/pkg/sftp"
 	log "github.com/sirupsen/logrus"
 
 	"github.com/go-viper/mapstructure/v2"
-	"github.com/pkg/sftp"
 
 	"sue.com/application-profiler/commands"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
@@ -27,44 +27,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	client.GrantPasswordlessSudo(client.Client.User())
-
-	// session, err := client.NewSession()
-	// if err != nil {
-	// 	return ct.GetEmptyCommandOutput(), err
-	// }
-	// defer session.Close()
-
-	// session.Stderr = os.Stderr
-
-	// wr, err := session.StdinPipe()
-	// if err != nil {
-	// 	return ct.GetEmptyCommandOutput(), err
-	// }
-
-	// rd, err := session.StdoutPipe()
-	// if err != nil {
-	// 	return ct.GetEmptyCommandOutput(), err
-	// }
-
-	// err = session.RequestSubsystem("sftp")
-	// if err != nil {
-	// 	return ct.GetEmptyCommandOutput(), err
-	// }
-
-	// testclient, err := sftp.NewClientPipe(rd, wr)
-	// if err != nil {
-	// 	return ct.GetEmptyCommandOutput(), err
-	// }
-	// defer testclient.Close()
-
-	// test, err := testclient.ReadDir("/")
-	// if err != nil {
-	// 	return ct.GetEmptyCommandOutput(), err
-	// }
-	// log.Debug("SFTP test: ", test)
-
-	sftpClient, err := sftp.NewClient(client.Client.Client)
+	sftpClient, err := utils.CreateRootSftpClient(&client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
@@ -77,6 +40,20 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 	pathList := strings.Split(extractStepArgs.Paths, "\n")
 	log.Debug("Extracting paths: ", pathList)
+
+	skippedPaths, destPathList := startFileExtraction(sftpClient, pathList, tempDir)
+
+	failureMessage := ""
+	if len(skippedPaths) > 0 {
+		failureMessage = "Skipped the following paths:\n - "
+		failureMessage += strings.Join(skippedPaths, "\n - ")
+		failureMessage += "\n see logs for details."
+	}
+
+	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
+}
+
+func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir string) ([]string, string) {
 	destPathList := ""
 	var skippedPaths []string
 	for _, path := range pathList {
@@ -114,16 +91,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		destPathList += path + "\n"
 	}
 
-	failureMessage := ""
-	if len(skippedPaths) > 0 {
-		failureMessage = "Skipped the following paths:\n - "
-		failureMessage += strings.Join(skippedPaths, "\n - ")
-		failureMessage += "\n see logs for details."
-	}
-
-	client.RemovePasswordlessSudo(client.Client.User())
-
-	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
+	return skippedPaths, destPathList
 }
 
 func createTempDir(arguments ExtractStepFormat) (string, error) {
