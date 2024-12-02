@@ -13,7 +13,7 @@ import (
 	"github.com/pkg/sftp"
 )
 
-func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath string) error {
+func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath string, skippedPaths *[]string) error {
 	files, err := sftpClient.ReadDir(srcPath)
 	if err != nil {
 		return err
@@ -29,16 +29,17 @@ func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath strin
 			if err != nil {
 				return fmt.Errorf("failed to create '%s' directory: %v", localPath, err)
 			}
-			err = copyRemoteDirectory(sftpClient, remotePath, localPath)
+			err = copyRemoteDirectory(sftpClient, remotePath, localPath, skippedPaths)
 			if err != nil {
 				log.WithFields(log.Fields{
 					"path":  localPath,
 					"error": err.Error(),
 				}).Warnln("skipping directory due to error.")
+				*skippedPaths = append(*skippedPaths, localPath)
 				continue
 			}
 		} else {
-			err := copyRemoteFile(sftpClient, remotePath, localPath)
+			err := copyRemoteFile(sftpClient, remotePath, localPath, skippedPaths)
 			if err != nil {
 				log.WithFields(log.Fields{
 					"path":  localPath,
@@ -51,15 +52,17 @@ func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath strin
 	return nil
 }
 
-func copyRemoteFile(sftpClient *sftp.Client, srcPath string, destPath string) error {
+func copyRemoteFile(sftpClient *sftp.Client, srcPath string, destPath string, skippedPaths *[]string) error {
 	remoteFile, err := sftpClient.Open(srcPath)
 	if err != nil {
+		*skippedPaths = append(*skippedPaths, destPath)
 		return fmt.Errorf("failed to open remote file %s: %v", srcPath, err)
 	}
 	defer remoteFile.Close()
 
 	err = utils.CopyFile(remoteFile, destPath)
 	if err != nil {
+		*skippedPaths = append(*skippedPaths, destPath)
 		return fmt.Errorf("failed to copy remote file %s: %v", srcPath, err)
 	}
 
