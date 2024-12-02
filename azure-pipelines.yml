@@ -16,12 +16,6 @@ variables:
   GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
 
 steps:
-#debug variables
-- bash: |
-    if [ -z "$(SEMGREP_APP_TOKEN)" ]; then
-      echo "Error: SEMGREP_APP_TOKEN is empty"
-      exit 1
-    fi
   #checkout
 - checkout: self
   clean: true
