@@ -35,6 +35,26 @@ func (g *SudoClient) RunCommand(command string) (string, error) {
 	return string(output), nil
 }
 
+func (client *SudoClient) GrantPasswordlessSudo(username string) error {
+	if client.checkPasswordlessSudo() {
+		return nil
+	}
+
+	command := fmt.Sprintf("echo '%s ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/%s", username, username)
+	_, err := client.RunCommand(command)
+	return err
+}
+
+func (client *SudoClient) RemovePasswordlessSudo(username string) error {
+	if !client.checkPasswordlessSudo() {
+		return nil
+	}
+
+	command := fmt.Sprintf("sudo rm /etc/sudoers.d/%s", username)
+	_, err := client.RunCommand(command)
+	return err
+}
+
 func (client *SudoClient) checkPasswordlessSudo() bool {
 	_, err := client.Run("sudo -n true")
 	if err != nil {

@@ -1,7 +1,6 @@
 package extract
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,7 +27,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	grantPasswordlessSudo(client, client.Client.User())
+	client.GrantPasswordlessSudo(client.Client.User())
 
 	sftpClient, err := sftp.NewClient(client.Client.Client)
 	if err != nil {
@@ -87,7 +86,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		failureMessage += "\n see logs for details."
 	}
 
-	removePasswordlessSudo(client, client.Client.User())
+	client.RemovePasswordlessSudo(client.Client.User())
 
 	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
 }
@@ -128,16 +127,4 @@ func removeTempDirIfExists(tempDir string) error {
 	}
 
 	return nil
-}
-
-func grantPasswordlessSudo(client commands.SudoClient, username string) error {
-	command := fmt.Sprintf("echo '%s ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/%s", username, username)
-	_, err := client.RunCommand(command)
-	return err
-}
-
-func removePasswordlessSudo(client commands.SudoClient, username string) error {
-	command := fmt.Sprintf("sudo rm /etc/sudoers.d/%s", username)
-	_, err := client.RunCommand(command)
-	return err
 }
