@@ -13,6 +13,7 @@ pool:
 
 variables:
   GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
+  group: Semgrep_Variables
 
 steps:
 - script: |
@@ -38,3 +39,24 @@ steps:
     go build -v .
   workingDirectory: '$(system.defaultWorkingDirectory)'
   displayName: 'Get dependencies, then build'
+
+
+
+- checkout: self
+  clean: true
+  fetchDepth: 20
+  persistCredentials: true
+# Replace main with the repository default branch if different.
+- script: |
+    python -m pip install --upgrade pip
+    pip install semgrep
+    if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
+        echo "Semgrep full scan"
+        semgrep ci --no-suppress-errors
+    elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
+        echo "Semgrep diff scan"
+        export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
+        export SEMGREP_BASELINE_REF='origin/main'
+        git fetch origin main:origin/main
+        semgrep ci --no-suppress-errors
+    fi
