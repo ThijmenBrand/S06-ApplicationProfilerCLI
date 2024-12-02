@@ -6,15 +6,14 @@
 
 trigger:
 - master
-- azure-pipelines
 
 pool:
   vmImage: ubuntu-latest
 
 
 variables:
-- group: Semgrep_Variables
-  #GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
+#- group: Semgrep_Variables
+  GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
 
 steps:
 #debug variables
@@ -28,6 +27,23 @@ steps:
   clean: true
   fetchDepth: 20
   persistCredentials: true
+  
+    # Replace main with the repository default branch if different.
+- script: |
+    python3 -m pip install --upgrade pip
+    python3 -m pip install --upgrade urllib3 chardet requests
+    pip install semgrep
+    if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
+        echo "Semgrep full scan"
+        semgrep ci --no-suppress-errors
+    elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
+        echo "Semgrep diff scan"
+        export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
+        export SEMGREP_BASELINE_REF='origin/main'
+        git fetch origin main:origin/main
+        semgrep ci --no-suppress-errors
+    fi
+  displayName: 'Install and Run Semgrep'
 
   #go workspace
 - script: |
@@ -56,19 +72,3 @@ steps:
   workingDirectory: '$(system.defaultWorkingDirectory)'
   displayName: 'Get dependencies, then build'
 
-  # Replace main with the repository default branch if different.
-- script: |
-    python3 -m pip install --upgrade pip
-    python3 -m pip install --upgrade urllib3 chardet requests
-    pip install semgrep
-    if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
-        echo "Semgrep full scan"
-        semgrep ci --no-suppress-errors
-    elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
-        echo "Semgrep diff scan"
-        export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
-        export SEMGREP_BASELINE_REF='origin/main'
-        git fetch origin main:origin/main
-        semgrep ci --no-suppress-errors
-    fi
-  displayName: 'Install and Run Semgrep'
