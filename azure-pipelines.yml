@@ -16,15 +16,25 @@ variables:
   group: Semgrep_Variables
 
 steps:
+
+  #checkout
+- checkout: self
+  clean: true
+  fetchDepth: 20
+  persistCredentials: true
+
+  #go workspace
 - script: |
     mkdir -p '$(GOBIN)'
     echo '##vso[task.prependpath]$(GOBIN)'
   displayName: 'Set up the Go workspace'
 
+  #log files
 - script: |
     ls -la $(system.defaultWorkingDirectory)
   displayName: 'List files in the working directory'
 
+  #build app
 - script: |
     go version
     if [ ! -f go.mod ]; then
@@ -40,13 +50,7 @@ steps:
   workingDirectory: '$(system.defaultWorkingDirectory)'
   displayName: 'Get dependencies, then build'
 
-
-
-- checkout: self
-  clean: true
-  fetchDepth: 20
-  persistCredentials: true
-# Replace main with the repository default branch if different.
+  # Replace main with the repository default branch if different.
 - script: |
     python -m pip install --upgrade pip
     pip install semgrep
@@ -60,3 +64,4 @@ steps:
         git fetch origin main:origin/main
         semgrep ci --no-suppress-errors
     fi
+  displayName: 'Install and Run Semgrep'
