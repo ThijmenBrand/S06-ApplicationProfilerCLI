@@ -29,6 +29,41 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 	client.GrantPasswordlessSudo(client.Client.User())
 
+	// session, err := client.NewSession()
+	// if err != nil {
+	// 	return ct.GetEmptyCommandOutput(), err
+	// }
+	// defer session.Close()
+
+	// session.Stderr = os.Stderr
+
+	// wr, err := session.StdinPipe()
+	// if err != nil {
+	// 	return ct.GetEmptyCommandOutput(), err
+	// }
+
+	// rd, err := session.StdoutPipe()
+	// if err != nil {
+	// 	return ct.GetEmptyCommandOutput(), err
+	// }
+
+	// err = session.RequestSubsystem("sftp")
+	// if err != nil {
+	// 	return ct.GetEmptyCommandOutput(), err
+	// }
+
+	// testclient, err := sftp.NewClientPipe(rd, wr)
+	// if err != nil {
+	// 	return ct.GetEmptyCommandOutput(), err
+	// }
+	// defer testclient.Close()
+
+	// test, err := testclient.ReadDir("/")
+	// if err != nil {
+	// 	return ct.GetEmptyCommandOutput(), err
+	// }
+	// log.Debug("SFTP test: ", test)
+
 	sftpClient, err := sftp.NewClient(client.Client.Client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
