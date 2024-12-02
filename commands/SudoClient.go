@@ -22,7 +22,7 @@ func (g *SudoClient) RunCommand(command string) (string, error) {
 		return "", fmt.Errorf("sudo password is empty, and sudo is not passwordless")
 	}
 
-	command = fmt.Sprintf(`echo %s | sudo --prompt="" -S %s`, g.sudoPassword, command)
+	command = fmt.Sprintf(`echo %s | sudo -S %s`, g.sudoPassword, command)
 
 	log.Debugf("Running command: %s", command)
 
@@ -40,7 +40,7 @@ func (client *SudoClient) GrantPasswordlessSudo(username string) error {
 		return nil
 	}
 
-	command := fmt.Sprintf("echo '%s ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/%s", username, username)
+	command := fmt.Sprintf("sh -c 'echo \"%s ALL=(ALL) NOPASSWD:ALL\" >> /etc/sudoers.d/%s'", username, username)
 	_, err := client.RunCommand(command)
 	return err
 }

@@ -96,7 +96,7 @@ func runConnect() error {
 
 	//client
 	var sudoClient commands.SudoClient
-	sudoClient.SetPassword(os.Getenv(viper.GetString("env.password")))
+	sudoClient.SetPassword(viper.GetString("server.password"))
 	sudoClient.Client, err = goph.New(username, serverIP, authMethod)
 	if err != nil {
 		log.Fatalf("authentication method failed: %s", err)

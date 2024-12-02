@@ -5,7 +5,10 @@ import (
 )
 
 func CreateRootSftpClient(client *SudoClient) (*sftp.Client, error) {
-	client.GrantPasswordlessSudo(client.User())
+	err := client.GrantPasswordlessSudo(client.User())
+	if err != nil {
+		return nil, err
+	}
 
 	session, err := client.NewSession()
 	if err != nil {
@@ -30,8 +33,6 @@ func CreateRootSftpClient(client *SudoClient) (*sftp.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	client.RemovePasswordlessSudo(client.User())
 
 	return sftpClient, nil
 }
