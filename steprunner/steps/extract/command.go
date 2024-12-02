@@ -43,12 +43,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 	skippedPaths, destPathList := startFileExtraction(sftpClient, pathList, tempDir)
 
-	failureMessage := ""
-	if len(skippedPaths) > 0 {
-		failureMessage = "Skipped the following paths:\n - "
-		failureMessage += strings.Join(skippedPaths, "\n - ")
-		failureMessage += "\n see logs for details."
-	}
+	failureMessage := constructFailureMessage(skippedPaths)
 
 	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
 }
@@ -130,4 +125,15 @@ func removeTempDirIfExists(tempDir string) error {
 	}
 
 	return nil
+}
+
+func constructFailureMessage(skippedPaths []string) string {
+	failureMessage := ""
+	if len(skippedPaths) > 0 {
+		failureMessage = "Skipped the following paths:\n - "
+		failureMessage += strings.Join(skippedPaths, "\n - ")
+		failureMessage += "\n see logs for details."
+	}
+
+	return failureMessage
 }
