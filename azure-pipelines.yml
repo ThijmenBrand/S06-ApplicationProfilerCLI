@@ -12,8 +12,29 @@ pool:
 
 variables:
   GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
+  group: Application-profiler-config
 
 steps:
+#start semgrep
+- checkout: self
+  clean: true
+  fetchDepth: 20
+  persistCredentials: true
+# Replace master with the repository default branch if different.
+- script: |
+    python -m pip install --upgrade pip
+    pip install semgrep
+    if [ $(Build.SourceBranchName) = "main" ]; then
+        echo "Semgrep full scan"
+        semgrep ci
+    elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
+        echo "Semgrep diff scan"
+        export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
+        export SEMGREP_BASELINE_REF='origin/master'
+        git fetch origin main:origin/master
+        semgrep ci
+    fi
+#end semgrep
 - script: |
     mkdir -p '$(GOBIN)'
     echo '##vso[task.prependpath]$(GOBIN)'
