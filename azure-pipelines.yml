@@ -19,9 +19,6 @@ variables:
 steps:
 #debug variables
 - bash: |
-    echo "Variable group contents:"
-    env | grep SEMGREP
-- bash: |
     if [ -z "$(SEMGREP_APP_TOKEN)" ]; then
       echo "Error: SEMGREP_APP_TOKEN is empty"
       exit 1
