@@ -1,12 +1,11 @@
-package utils
+package commands
 
 import (
 	"github.com/pkg/sftp"
-	"sue.com/application-profiler/commands"
 )
 
-func CreateRootSftpClient(client *commands.SudoClient) (*sftp.Client, error) {
-	client.GrantPasswordlessSudo(client.Client.User())
+func CreateRootSftpClient(client *SudoClient) (*sftp.Client, error) {
+	client.GrantPasswordlessSudo(client.User())
 
 	session, err := client.NewSession()
 	if err != nil {
@@ -32,7 +31,7 @@ func CreateRootSftpClient(client *commands.SudoClient) (*sftp.Client, error) {
 		return nil, err
 	}
 
-	client.RemovePasswordlessSudo(client.Client.User())
+	client.RemovePasswordlessSudo(client.User())
 
 	return sftpClient, nil
 }

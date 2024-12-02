@@ -27,7 +27,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	sftpClient, err := utils.CreateRootSftpClient(&client)
+	sftpClient, err := commands.CreateRootSftpClient(&client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
