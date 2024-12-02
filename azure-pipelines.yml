@@ -6,6 +6,7 @@
 
 trigger:
 - master
+- azure-pipelines
 
 pool:
   vmImage: ubuntu-latest
@@ -24,7 +25,7 @@ steps:
 - script: |
     python -m pip install --upgrade pip
     pip install semgrep
-    if [ $(Build.SourceBranchName) = "main" ]; then
+    if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
         echo "Semgrep full scan"
         semgrep ci
     elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
