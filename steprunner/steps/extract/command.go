@@ -16,7 +16,8 @@ import (
 )
 
 type ExtractStepFormat struct {
-	Paths string
+	Paths  string
+	Output string
 }
 
 func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
@@ -26,27 +27,21 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		return ct.GetEmptyCommandOutput(), err
 	}
 
+	client.GrantPasswordlessSudo(client.Client.User())
+
 	sftpClient, err := sftp.NewClient(client.Client.Client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
 	defer sftpClient.Close()
 
-	exPath, err := utils.GetProgramPath()
+	tempDir, err := createTempDir(*extractStepArgs)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	rootTempDir := filepath.Join(exPath, "temp")
-	// Check if temp dir already exists, if so deletes it for it to be overwritten.
-	if _, err := os.Stat(rootTempDir); !os.IsNotExist(err) {
-		err = os.RemoveAll(rootTempDir)
-		if err != nil {
-			return ct.GetEmptyCommandOutput(), err
-		}
-	}
-
 	pathList := strings.Split(extractStepArgs.Paths, "\n")
+	log.Debug("Extracting paths: ", pathList)
 	destPathList := ""
 	var skippedPaths []string
 	for _, path := range pathList {
@@ -54,7 +49,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 			continue
 		}
 
-		destPath := filepath.Join(rootTempDir, path)
+		destPath := filepath.Join(tempDir, path)
 
 		info, err := sftpClient.Stat(path)
 		if err != nil {
@@ -67,9 +62,9 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		}
 
 		if info.IsDir() {
-			err = os.MkdirAll(destPath, os.ModePerm)
+			err = copyRemoteDirectory(sftpClient, path, destPath)
 		} else {
-			err = os.MkdirAll(filepath.Dir(destPath), os.ModePerm)
+			err = copyRemoteFile(sftpClient, path, destPath)
 		}
 
 		if err != nil {
@@ -81,7 +76,6 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 			continue
 		}
 
-		copyRemoteFile(sftpClient, path, destPath)
 		destPathList += path + "\n"
 	}
 
@@ -92,5 +86,45 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		failureMessage += "\n see logs for details."
 	}
 
+	client.RemovePasswordlessSudo(client.Client.User())
+
 	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
+}
+
+func createTempDir(arguments ExtractStepFormat) (string, error) {
+	basePath, err := utils.GetProgramPath()
+	if err != nil {
+		return "", err
+	}
+
+	if arguments.Output != "" {
+		basePath = arguments.Output
+	} else {
+		basePath = filepath.Join(basePath, "temp")
+	}
+
+	log.Debugf("Creating temp dir: %s", basePath)
+	err = os.MkdirAll(basePath, os.ModePerm)
+	if err != nil {
+		return "", err
+	}
+
+	err = removeTempDirIfExists(basePath)
+	if err != nil {
+		return "", err
+	}
+
+	return basePath, nil
+}
+
+func removeTempDirIfExists(tempDir string) error {
+	// Check if temp dir already exists, if so deletes it for it to be overwritten.
+	if _, err := os.Stat(tempDir); !os.IsNotExist(err) {
+		err = os.RemoveAll(tempDir)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

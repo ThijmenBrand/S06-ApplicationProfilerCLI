@@ -54,13 +54,13 @@ func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath strin
 func copyRemoteFile(sftpClient *sftp.Client, srcPath string, destPath string) error {
 	remoteFile, err := sftpClient.Open(srcPath)
 	if err != nil {
-		return fmt.Errorf("Failed to open remote file %s: %v", srcPath, err)
+		return fmt.Errorf("failed to open remote file %s: %v", srcPath, err)
 	}
 	defer remoteFile.Close()
 
 	err = utils.CopyFile(remoteFile, destPath)
 	if err != nil {
-		return fmt.Errorf("Failed to copy remote file %s: %v", srcPath, err)
+		return fmt.Errorf("failed to copy remote file %s: %v", srcPath, err)
 	}
 
 	return nil

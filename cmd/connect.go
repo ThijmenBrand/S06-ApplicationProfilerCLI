@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -86,48 +87,22 @@ func parseConfig() {
 }
 
 func runConnect() error {
-	var authMethods []goph.Auth
 	var err error
 
-	if !passwordFlag {
-		expandedKeyPath := getKeyPath()
-
-		//ssh key
-		if expandedKeyPath != "" {
-			key, err := goph.Key(expandedKeyPath, privateKeyPhrase)
-			if err != nil {
-				log.Warnf("failed to create key authentication: %v\n", err)
-			} else {
-				authMethods = append(authMethods, key) //add key to methods
-			}
-		}
-	}
-
-	//password
-	password = os.Getenv(viper.GetString("env.password"))
-	if password == "" {
-		log.Warn("password is empty")
-	} else {
-		pwd := goph.Password(password)
-		authMethods = append(authMethods, pwd)
+	authMethod, err := getAuthMethod()
+	if err != nil {
+		log.Fatalf("error getting authentication method: %s", err)
 	}
 
 	//client
 	var sudoClient commands.SudoClient
-	sudoClient.SetPassword(password)
-	for _, auth := range authMethods {
-		//try key first then password
-		sudoClient.Client, err = goph.New(username, serverIP, auth)
-		if err == nil {
-			log.Info("connected successfully")
-			break
-		}
+	sudoClient.SetPassword(os.Getenv(viper.GetString("env.password")))
+	sudoClient.Client, err = goph.New(username, serverIP, authMethod)
+	if err != nil {
 		log.Fatalf("authentication method failed: %s", err)
 	}
+	log.Info("connected successfully")
 
-	if err != nil {
-		return err
-	}
 	//close
 	defer func(client *goph.Client) {
 		err := client.Close()
@@ -139,6 +114,32 @@ func runConnect() error {
 	steprunner.ParseSteps(sudoClient)
 
 	return nil
+}
+
+func getAuthMethod() (goph.Auth, error) {
+	// auth, err := goph.UseAgent()
+	// if err == nil {
+	// 	return auth, nil
+	// }
+
+	if !passwordFlag {
+		expandedKeyPath := getKeyPath()
+
+		//ssh key
+		if expandedKeyPath != "" {
+			auth, err := goph.Key(expandedKeyPath, privateKeyPhrase)
+			if err == nil {
+				return auth, nil
+			}
+		}
+	}
+
+	password = os.Getenv(viper.GetString("env.password"))
+	if password != "" {
+		return goph.Password(password), nil
+	}
+
+	return nil, fmt.Errorf("no authentication method found")
 }
 
 func getKeyPath() string {
