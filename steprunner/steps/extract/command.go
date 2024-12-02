@@ -69,9 +69,9 @@ func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir str
 		}
 
 		if info.IsDir() {
-			err = copyRemoteDirectory(sftpClient, path, destPath)
+			err = copyRemoteDirectory(sftpClient, path, destPath, &skippedPaths)
 		} else {
-			err = copyRemoteFile(sftpClient, path, destPath)
+			err = copyRemoteFile(sftpClient, path, destPath, &skippedPaths)
 		}
 
 		if err != nil {
