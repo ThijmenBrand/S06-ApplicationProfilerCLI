@@ -16,7 +16,12 @@ variables:
   group: Semgrep_Variables
 
 steps:
-
+#debug variables
+- bash: |
+    if [ -z "$(SEMGREP_APP_TOKEN)" ]; then
+      echo "Error: SEMGREP_APP_TOKEN is empty"
+      exit 1
+    fi
   #checkout
 - checkout: self
   clean: true
@@ -52,7 +57,8 @@ steps:
 
   # Replace main with the repository default branch if different.
 - script: |
-    python -m pip install --upgrade pip
+    python3 -m pip install --upgrade pip
+    python3 -m pip install --upgrade urllib3 chardet requests
     pip install semgrep
     if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
         echo "Semgrep full scan"
