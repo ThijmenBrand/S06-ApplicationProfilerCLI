@@ -30,8 +30,8 @@ steps:
     elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
         echo "Semgrep diff scan"
         export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
-        export SEMGREP_BASELINE_REF='origin/master'
-        git fetch origin main:origin/master
+        export SEMGREP_BASELINE_REF='origin/azure-pipelines'
+        git fetch origin main:origin/azure-pipelines
         semgrep ci
     fi
 #end semgrep
