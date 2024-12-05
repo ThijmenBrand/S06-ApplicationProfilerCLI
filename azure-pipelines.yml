@@ -29,8 +29,14 @@ steps:
   #log files
 
 - script: |
-    ls -la $(system.defaultWorkingDirectory)
+    ls -laR $(system.defaultWorkingDirectory)
   displayName: 'List files in the working directory'
+  
+  #go workspace
+- script: |
+    mkdir -p '$(GOBIN)'
+    echo '##vso[task.prependpath]$(GOBIN)'
+  displayName: 'Set up the Go workspace'
   
     # Replace main with the repository default branch if different.
 - script: |
@@ -38,16 +44,8 @@ steps:
     python3 -m pip install --upgrade urllib3 chardet requests
     pip install semgrep
     echo "Semgrep full scan"
-        semgrep ci --verbose
+        semgrep ci --config p/owasp-top-ten --verbose
   displayName: 'Install and Run Semgrep'
-
-  #go workspace
-- script: |
-    mkdir -p '$(GOBIN)'
-    echo '##vso[task.prependpath]$(GOBIN)'
-  displayName: 'Set up the Go workspace'
-
-  
 
   #build app
 - script: |
