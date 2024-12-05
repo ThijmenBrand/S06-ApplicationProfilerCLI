@@ -2,8 +2,9 @@ package checkPid
 
 import (
 	"fmt"
-	"github.com/go-viper/mapstructure/v2"
 	"strings"
+
+	"github.com/go-viper/mapstructure/v2"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
@@ -37,7 +38,7 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 func BuildCatCommand(startupCommand string) string {
 	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
 	commandBuilder := commandbuilder.GetCommandBuilder()
-	commandBuilder.SetCommand("pgrep -af ")
+	commandBuilder.SetCommand("pgrep -af")
 	commandBuilder.AddParameter(escapedPartialMatch)
 	commandBuilder.AddPipe()
 	commandBuilder.AddParameter("grep -v grep")

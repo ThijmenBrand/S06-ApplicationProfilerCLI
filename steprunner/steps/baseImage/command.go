@@ -17,6 +17,11 @@ type BaseImageParams struct {
 	Test     map[string]string
 }
 
+// Allow For Mocking
+var (
+	CGetLanguageConfig = configuration.GetLanguageConfig
+)
+
 func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := mapstructure.Decode(args, baseImageArgs)
@@ -24,7 +29,7 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	languageConfig, err := configuration.GetLanguageConfig(baseImageArgs.Language)
+	languageConfig, err := CGetLanguageConfig(baseImageArgs.Language)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
 	}
