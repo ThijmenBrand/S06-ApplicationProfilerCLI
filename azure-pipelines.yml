@@ -29,13 +29,13 @@ steps:
     pip install semgrep
     if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
         echo "Semgrep full scan"
-        semgrep ci --debug
+        semgrep ci --verbose
     elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
         echo "Semgrep diff scan"
         export SEMGREP_PR_ID=$(System.PullRequest.PullRequestId)
         export SEMGREP_BASELINE_REF='origin/master'
         git fetch origin master:origin/master
-        semgrep ci --debug
+        semgrep ci --verbose
     fi
   displayName: 'Install and Run Semgrep'
 
