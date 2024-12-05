@@ -26,6 +26,11 @@ steps:
 - script: 
     ls -laR
   displayName: 'list all files'
+  #log files
+
+- script: |
+    ls -la $(system.defaultWorkingDirectory)
+  displayName: 'List files in the working directory'
   
     # Replace main with the repository default branch if different.
 - script: |
@@ -42,10 +47,7 @@ steps:
     echo '##vso[task.prependpath]$(GOBIN)'
   displayName: 'Set up the Go workspace'
 
-  #log files
-- script: |
-    ls -la $(system.defaultWorkingDirectory)
-  displayName: 'List files in the working directory'
+  
 
   #build app
 - script: |
