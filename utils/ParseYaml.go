@@ -9,7 +9,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func GetValueFromPath(data map[string]interface{}, path string) (interface{}, error) {
+func GetValueFromPath(data map[string]interface{}, path string) (reflect.Value, error) {
 	keys := strings.Split(path, ".")
 
 	//get the value out of the data struct by following the path
@@ -27,7 +27,7 @@ func GetValueFromPath(data map[string]interface{}, path string) (interface{}, er
 				continue
 			}
 
-			return nil, fmt.Errorf("could not find key %s in map", key)
+			return current, fmt.Errorf("could not find key %s in map", key)
 		}
 	}
 

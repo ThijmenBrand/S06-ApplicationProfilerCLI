@@ -67,7 +67,7 @@ func replaceVariable(str string, config map[string]interface{}) (string, error) 
 		varName := match[1]
 		varValue, err := utils.GetValueFromPath(config, varName)
 		if err != nil {
-			return "", fmt.Errorf("could not find variable %s in config", varName)
+			return "", fmt.Errorf("Failed to replace variable in config: %v", varName)
 		}
 
 		str = strings.ReplaceAll(str, match[0], fmt.Sprintf("%v", varValue))
