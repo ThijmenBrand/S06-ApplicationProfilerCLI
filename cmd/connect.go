@@ -128,6 +128,19 @@ func getAuthMethod() (goph.Auth, error) {
 		//ssh key
 		if expandedKeyPath != "" {
 			auth, err := goph.Key(expandedKeyPath, privateKeyPhrase)
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
+			log.Println(goph.Key(expandedKeyPath, privateKeyPhrase))
 			if err == nil {
 				return auth, nil
 			}
