@@ -114,7 +114,7 @@ func TestGetValueFromPath(t *testing.T) {
 	checkErr(err)
 	assert.Equal(d.ParsedYamlMapString["list_name"], actualListName.Interface().(string))
 
-	actualMetadataAuthor, err := utils.GetValueFromPath(d.ParsedYamlMapString, "meta_dauthor")
+	actualMetadataAuthor, err := utils.GetValueFromPath(d.ParsedYamlMapString, "meta_data.author")
 	checkErr(err)
 	assert.Equal(d.ParsedYaml.MetaData["author"], actualMetadataAuthor.Interface().(string))
 
