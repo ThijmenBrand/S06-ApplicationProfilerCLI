@@ -5,11 +5,13 @@
 # Template requirements: *.go and go.mod files in directory
 
 trigger:
-- azure-pipelines
+  branches:
+    include:
+    - azure-pipelines
+    - master
 
 pool:
   vmImage: ubuntu-latest
-
 
 variables:
 #- group: Semgrep_Variables
