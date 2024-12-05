@@ -27,7 +27,7 @@ steps:
     python3 -m pip install --upgrade pip
     python3 -m pip install --upgrade urllib3 chardet requests
     pip install semgrep
-    if [ $(Build.SourceBranchName) = "master" ]; then
+    if [ $(Build.SourceBranchName) = "azure-pipelines" ]; then
         echo "Semgrep full scan"
         semgrep ci --debug
     elif [ $(System.PullRequest.PullRequestId) -ge 0 ]; then
