@@ -20,8 +20,12 @@ variables:
 steps:
   #checkout
 - checkout: self
-  fetchDepth: 90
+  fetchDepth: 0
   persistCredentials: true
+
+- script: 
+    ls -laR
+  displayName: 'list all files'
   
     # Replace main with the repository default branch if different.
 - script: |
