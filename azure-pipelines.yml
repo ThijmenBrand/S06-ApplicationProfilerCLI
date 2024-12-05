@@ -5,7 +5,7 @@
 # Template requirements: *.go and go.mod files in directory
 
 trigger:
-- master
+- azure-pipelines
 
 pool:
   vmImage: ubuntu-latest
