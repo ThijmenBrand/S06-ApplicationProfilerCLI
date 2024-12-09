@@ -16,7 +16,7 @@ type ISudoClient interface {
 
 	GetSSHClient() *ssh.Client
 	GetClientUser() string
-
+	GetNewSession() (*ssh.Session, error)
 	CloseClient()
 
 	RunCommand(command string) (string, error)
@@ -44,6 +44,10 @@ func (sc *SudoClient) GetSSHClient() *ssh.Client {
 
 func (sc *SudoClient) GetClientUser() string {
 	return sc.Client.User()
+}
+
+func (sc *SudoClient) GetNewSession() (*ssh.Session, error) {
+	return sc.Client.NewSession()
 }
 
 func (sc *SudoClient) CloseClient() {

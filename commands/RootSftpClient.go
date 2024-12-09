@@ -4,13 +4,13 @@ import (
 	"github.com/pkg/sftp"
 )
 
-func CreateRootSftpClient(client *SudoClient) (*sftp.Client, error) {
-	err := client.GrantPasswordlessSudo(client.User())
+func CreateRootSftpClient(client ISudoClient) (*sftp.Client, error) {
+	err := client.GrantPasswordlessSudo(client.GetClientUser())
 	if err != nil {
 		return nil, err
 	}
 
-	session, err := client.NewSession()
+	session, err := client.GetNewSession()
 	if err != nil {
 		return nil, err
 	}

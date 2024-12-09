@@ -27,9 +27,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.ISudoClient
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	client.GrantPasswordlessSudo(client.GetClientUser())
-
-	sftpClient, err := sftp.NewClient(client.GetSSHClient())
+	sftpClient, err := commands.CreateRootSftpClient(client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
