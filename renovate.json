@@ -1,0 +1,21 @@
+{
+  "enabledManagers": ["gomod"],
+  "packageRules": [
+    {
+      "matchManagers": ["gomod"],
+      "enabled": true,
+      "matchRepositories": ["*/Application-Profiler-CLI"],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ]
+    }
+  ],
+  "labels":["Renovate-update-dependencies"],
+  "autodiscoverFilter": ["*/Application-Profiler-CLI"],
+  "reviewers": [
+    "451463@student.fontys.nl",
+    "529017@student.fontys.nl",
+    "480490@student.fontys.nl"
+  ]
+}

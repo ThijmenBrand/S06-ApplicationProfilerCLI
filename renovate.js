@@ -1,0 +1,26 @@
+module.exports = {
+  platform: "azure",
+  onboarding: true,
+  endpoint: "https://dev.azure.com/ThijmenBrand/",
+  token: "${RENOVATE_TOKEN}",
+  hostRules: [
+    {
+      hostType: 'npm',
+      matchHost: 'pkgs.dev.azure.com',
+      username: 'apikey',
+      password: process.env.RENOVATE_TOKEN,
+    },
+  ],
+  logLevel: "debug",
+  enabledManagers: ["gomod"], // Enable Go module manager
+  packageRules: [
+    {
+      matchManagers: ["gomod"],
+      matchUpdateTypes: ["minor", "patch"],
+      automerge: false, // Optional: Automatically merge minor/patch updates
+    }
+  ],
+  extends: [
+    "config:best-practices"
+  ]
+};

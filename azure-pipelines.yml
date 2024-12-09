@@ -5,7 +5,9 @@
 # Template requirements: *.go and go.mod files in directory
 
 trigger:
-- master
+  branches:
+    include:
+    - master
 
 pool:
   vmImage: ubuntu-latest
@@ -13,30 +15,94 @@ pool:
 variables:
   GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
 
-steps:
-- script: |
-    mkdir -p '$(GOBIN)'
-    echo '##vso[task.prependpath]$(GOBIN)'
-  displayName: 'Set up the Go workspace'
+jobs:
+- job: CodeScan
+  displayName: Static Code Scan and dependency check
+  steps:
+    #checkout
+  - checkout: self
+    fetchDepth: 0
+    persistCredentials: true
 
-- script: |
-    ls -la $(system.defaultWorkingDirectory)
-  displayName: 'List files in the working directory'
+  - script: 
+      ls -laR
+    displayName: 'list all files'
+    #log files
 
-- script: |
-    go version
-    if [ ! -f go.mod ]; then
-        go mod init sue.com/application-profiler # replace with your module path
-    fi
-    go mod tidy
-    go mod download
-    if [ -f Gopkg.toml ]; then
-        curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
-        dep ensure
-    fi
-    go build -v .
-  workingDirectory: '$(system.defaultWorkingDirectory)'
-  displayName: 'Get dependencies, then build'
+  - script: |
+      ls -laR $(system.defaultWorkingDirectory)
+    displayName: 'List files in the working directory'
+    
+    #go workspace
+  - script: |
+      mkdir -p '$(GOBIN)'
+      echo '##vso[task.prependpath]$(GOBIN)'
+    displayName: 'Set up the Go workspace'
+    
+  # install node tool
+  - task: NodeTool@0
+    inputs:
+      versionSource: 'spec'
+      versionSpec: '6.x'
+      checkLatest: true
+
+  # static code scan using snyk
+  - task: SnykSecurityScan@1
+    inputs:
+      serviceConnectionEndpoint: 'Application-profiling-pipe'
+      testType: 'code'
+      failOnIssues: false
+      projectName: 'app-profiling-pipeline'
+      organization: '74eb3cc8-2730-47bf-8ee7-fecf0fea920c'
+  # dependency check
+  - task: SnykSecurityScan@1
+    inputs:
+      serviceConnectionEndpoint: 'Application-profiling-pipe'
+      testType: 'app'
+      monitorWhen: 'always'
+      failOnIssues: false
+      projectName: 'app-profiling-pipeline'
+      organization: '74eb3cc8-2730-47bf-8ee7-fecf0fea920c'
+
+- job: BuildApp
+  displayName: Build App
+  steps:
+    #checkout
+  - checkout: self
+    fetchDepth: 0
+    persistCredentials: true
+
+    #log files
+  - script: 
+      ls -laR
+    displayName: 'list all files'
+
+    #log files
+  - script: |
+      ls -laR $(system.defaultWorkingDirectory)
+    displayName: 'List files in the working directory'
+    
+    #go workspace
+  - script: |
+      mkdir -p '$(GOBIN)'
+      echo '##vso[task.prependpath]$(GOBIN)'
+    displayName: 'Set up the Go workspace'
+
+    #build app
+  - script: |
+      go version
+      if [ ! -f go.mod ]; then
+          go mod init sue.com/application-profiler # module path
+      fi
+      go mod tidy
+      go mod download
+      if [ -f Gopkg.toml ]; then
+          curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
+          dep ensure
+      fi
+      go build -v .
+    workingDirectory: '$(system.defaultWorkingDirectory)'
+    displayName: 'Get dependencies, then build'
 
 - script: |
     go test -v ./...
