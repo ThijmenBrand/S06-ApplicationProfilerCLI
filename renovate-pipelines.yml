@@ -1,0 +1,17 @@
+schedules:
+  - cron: "0 3 * * SUN"
+    displayName: "Every Sunday at 3am"
+    branches:
+      include: [master]
+
+trigger: none
+
+pool:
+  name: "Azure-Pipelines-Local"
+  vmImage: 'ubuntu-latest'
+
+container: swissgrc/azure-pipelines-renovate:latest
+
+steps:
+  - bash: |
+      npx renovate
