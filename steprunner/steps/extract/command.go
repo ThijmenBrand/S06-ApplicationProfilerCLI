@@ -20,16 +20,16 @@ type ExtractStepFormat struct {
 	Output string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteExtractStep(args map[string]interface{}, client commands.ISudoClient) (*ct.CommandOutput, error) {
 	extractStepArgs := &ExtractStepFormat{}
 	err := mapstructure.Decode(args, extractStepArgs)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	client.GrantPasswordlessSudo(client.Client.User())
+	client.GrantPasswordlessSudo(client.GetClientUser())
 
-	sftpClient, err := sftp.NewClient(client.Client.Client)
+	sftpClient, err := sftp.NewClient(client.GetSSHClient())
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
@@ -86,7 +86,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 		failureMessage += "\n see logs for details."
 	}
 
-	client.RemovePasswordlessSudo(client.Client.User())
+	client.RemovePasswordlessSudo(client.GetClientUser())
 
 	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
 }

@@ -13,7 +13,7 @@ type PortStepFormat struct {
 	Pid string `yaml:"PID"`
 }
 
-func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.ISudoClient) (*ct.CommandOutput, error) {
 	portArgs := &PortStepFormat{}
 	err := mapstructure.Decode(args, portArgs)
 	if err != nil {

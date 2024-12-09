@@ -14,7 +14,7 @@ type UserInfoStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient commands.ISudoClient) (*ct.CommandOutput, error) {
 	userInfoArgs := &UserInfoStepFormat{}
 	err := mapstructure.Decode(args, userInfoArgs)
 	if err != nil {

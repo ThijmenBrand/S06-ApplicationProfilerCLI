@@ -22,7 +22,7 @@ var (
 	CGetLanguageConfig = configuration.GetLanguageConfig
 )
 
-func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.ISudoClient) (*ct.CommandOutput, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := mapstructure.Decode(args, baseImageArgs)
 	if err != nil {

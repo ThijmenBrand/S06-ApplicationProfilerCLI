@@ -95,21 +95,16 @@ func runConnect() error {
 	}
 
 	//client
-	var sudoClient commands.SudoClient
-	sudoClient.SetPassword(os.Getenv(viper.GetString("env.password")))
-	sudoClient.Client, err = goph.New(username, serverIP, authMethod)
+	var sudoClient commands.ISudoClient = &commands.SudoClient{}
+	client, err := goph.New(username, serverIP, authMethod)
 	if err != nil {
 		log.Fatalf("authentication method failed: %s", err)
 	}
+	sudoClient.SetClient(client)
+	sudoClient.SetPassword(os.Getenv(viper.GetString("env.password")))
 	log.Info("connected successfully")
 
-	//close
-	defer func(client *goph.Client) {
-		err := client.Close()
-		if err != nil {
-			log.Errorf("error closing client: %s", err)
-		}
-	}(sudoClient.Client)
+	defer sudoClient.CloseClient()
 
 	steprunner.ParseSteps(sudoClient)
 
