@@ -14,7 +14,6 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-#- group: Semgrep_Variables
   GOBIN:  '$(system.defaultWorkingDirectory)/bin' # Go binaries path
 
 steps:
@@ -38,14 +37,21 @@ steps:
     echo '##vso[task.prependpath]$(GOBIN)'
   displayName: 'Set up the Go workspace'
   
-    # Replace main with the repository default branch if different.
-- script: |
-    python3 -m pip install --upgrade pip
-    python3 -m pip install --upgrade urllib3 chardet requests
-    pip install semgrep
-    echo "Semgrep full scan"
-        semgrep ci --config p/owasp-top-ten --verbose
-  displayName: 'Install and Run Semgrep'
+# install node tool
+- task: NodeTool@0
+  inputs:
+    versionSource: 'spec'
+    versionSpec: '6.x'
+    checkLatest: true
+
+# snyk code scan
+- task: SnykSecurityScan@1
+  inputs:
+    serviceConnectionEndpoint: 'Application-profiling-pipe'
+    testType: 'code'
+    failOnIssues: true
+    projectName: 'Application-Profiler-CLI'
+    organization: '74eb3cc8-2730-47bf-8ee7-fecf0fea920c'
 
   #build app
 - script: |
