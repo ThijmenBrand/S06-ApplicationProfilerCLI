@@ -44,7 +44,7 @@ steps:
     versionSpec: '6.x'
     checkLatest: true
 
-# snyk code scan
+# static code scan using snyk
 - task: SnykSecurityScan@1
   inputs:
     serviceConnectionEndpoint: 'Application-profiling-pipe'
@@ -52,7 +52,15 @@ steps:
     failOnIssues: false
     projectName: 'app-profiling-pipeline'
     organization: '74eb3cc8-2730-47bf-8ee7-fecf0fea920c'
-
+# dependency check
+- task: SnykSecurityScan@1
+  inputs:
+    serviceConnectionEndpoint: 'Application-profiling-pipe'
+    testType: 'app'
+    monitorWhen: 'always'
+    failOnIssues: false
+    projectName: 'app-profiling-pipeline'
+    organization: '74eb3cc8-2730-47bf-8ee7-fecf0fea920c'
   #build app
 - script: |
     go version
