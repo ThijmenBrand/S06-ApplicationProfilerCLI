@@ -20,7 +20,7 @@ steps:
       npx --userconfig .npmrc renovate --autodiscover
     env:
       LOG_LEVEL: debug
-      RENOVATE_AUTODISCOVER_FILTER: "S-A-RB01-CMK Application Profiler/"
+      RENOVATE_AUTODISCOVER_FILTER: "S-A-RB01-CMK Application Profiler/*"
       RENOVATE_PLATFORM: azure
       RENOVATE_ENDPOINT: $(RENOVATE_ENDPOINT)
       RENOVATE_TOKEN: $(RENOVATE_TOKEN)
