@@ -4,7 +4,7 @@
     {
       "matchManagers": ["gomod"],
       "enabled": true,
-      "matchRepositories": ["*"],
+      "matchRepositories": ["*/Application-Profiler-CLI"],
       "matchUpdateTypes": [
         "minor",
         "patch"
@@ -12,6 +12,7 @@
     }
   ],
   "labels":["Renovate-update-dependencies"],
+  "autodiscoverFilter": ["*/Application-Profiler-CLI"],
   "reviewers": [
     "451463@student.fontys.nl"
   ]

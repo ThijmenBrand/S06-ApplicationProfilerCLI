@@ -12,7 +12,6 @@ module.exports = {
     },
   ],
   logLevel: "debug",
-  autodiscoverFilter: "*/Application-Profiler-CLI",
   enabledManagers: ["gomod"], // Enable Go module manager
   packageRules: [
     {
