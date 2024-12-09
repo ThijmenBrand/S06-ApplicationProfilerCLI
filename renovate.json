@@ -1,8 +1,9 @@
 {
-  "enabledManagers": ["nuget"],
-  "defaultRegistryUrls": ["https://api.nuget.org/v3/index.json"],
+  "enabledManagers": ["gomod"],
   "packageRules": [
     {
+      "matchManagers": ["gomod"],
+      "enabled": true,
       "matchRepositories": ["*"],
       "matchUpdateTypes": [
         "minor",

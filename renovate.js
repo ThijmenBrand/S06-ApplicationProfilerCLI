@@ -12,6 +12,14 @@ module.exports = {
     },
   ],
   repositories: ['S-A-RB01-CMK Application Profiler/Application-Profiler-CLI'],
+  enabledManagers: ["gomod"], // Enable Go module manager
+  packageRules: [
+    {
+      matchManagers: ["gomod"],
+      matchUpdateTypes: ["minor", "patch"],
+      automerge: true, // Optional: Automatically merge minor/patch updates
+    }
+  ],
   extends: [
     "config:best-practices"
   ]
