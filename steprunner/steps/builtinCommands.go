@@ -2,6 +2,7 @@ package steps
 
 import (
 	"fmt"
+
 	"sue.com/application-profiler/steprunner/steps/checkPid"
 
 	"sue.com/application-profiler/commands"
@@ -31,7 +32,7 @@ type StepOutput struct {
 	Output     ct.CommandOutput
 }
 
-type StepFunc func(map[string]interface{}, commands.SudoClient) (*ct.CommandOutput, error)
+type StepFunc func(map[string]interface{}, commands.ISudoClient) (*ct.CommandOutput, error)
 
 var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.cat":             cat.ExecuteCatCommand,
@@ -46,7 +47,7 @@ var NameCommandMap = map[string]StepFunc{
 	"builtin.steps.portscan":        portscan.ExecuteGetPortCommand,
 }
 
-func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
+func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.ISudoClient) (*StepOutput, error) {
 	stepFunc, ok := NameCommandMap[stepType]
 	if !ok {
 		return nil, fmt.Errorf("could not find step type %s", stepType)

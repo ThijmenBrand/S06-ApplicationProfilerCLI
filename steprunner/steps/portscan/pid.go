@@ -14,7 +14,7 @@ type PidStepFormat struct {
 	Language string `yaml:"language"`
 }
 
-func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.ISudoClient) (*ct.CommandOutput, error) {
 	pidArgs := &PidStepFormat{}
 	err := mapstructure.Decode(args, pidArgs)
 	if err != nil {

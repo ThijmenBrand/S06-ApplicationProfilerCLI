@@ -15,7 +15,7 @@ type GetParentStepFormat struct {
 	Row        int
 }
 
-func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteGetPathParent(args map[string]interface{}, client commands.ISudoClient) (*ct.CommandOutput, error) {
 	// Client is 'nil-ed' since is not used.
 	_ = client
 

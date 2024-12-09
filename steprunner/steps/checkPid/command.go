@@ -14,7 +14,7 @@ type runCheckStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.ISudoClient) (*ct.CommandOutput, error) {
 	runCheckArgs := &runCheckStepFormat{}
 	err := mapstructure.Decode(args, runCheckArgs)
 	if err != nil {
