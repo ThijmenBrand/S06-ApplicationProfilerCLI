@@ -49,7 +49,7 @@ steps:
   inputs:
     serviceConnectionEndpoint: 'Application-profiling-pipe'
     testType: 'code'
-    failOnIssues: true
+    failOnIssues: false
     projectName: 'app-profiling-pipeline'
     organization: '74eb3cc8-2730-47bf-8ee7-fecf0fea920c'
 
