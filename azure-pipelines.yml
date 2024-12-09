@@ -50,7 +50,7 @@ steps:
     serviceConnectionEndpoint: 'Application-profiling-pipe'
     testType: 'code'
     failOnIssues: true
-    projectName: 'Application-Profiler-CLI'
+    projectName: 'app-profiling-pipeline'
     organization: '74eb3cc8-2730-47bf-8ee7-fecf0fea920c'
 
   #build app
