@@ -1,4 +1,12 @@
 module.exports = {
+  hostRules: [
+    {
+      hostType: 'npm',
+      matchHost: 'pkgs.dev.azure.com',
+      username: 'apikey',
+      password: process.env.RENOVATE_TOKEN,
+    },
+  ],
   platform: "azure",
   onboarding: true,
   endpoint: "https://dev.azure.com/ThijmenBrand/",

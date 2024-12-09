@@ -22,5 +22,5 @@ steps:
       npx --userconfig .npmrc renovate
     env:
       RENOVATE_PLATFORM: azure
-      RENOVATE_ENDPOINT: $(System.CollectionUri)
-      RENOVATE_TOKEN: $(System.AccessToken)
+      RENOVATE_ENDPOINT: $(RENOVATE_ENDPOINT)
+      RENOVATE_TOKEN: $(RENOVATE_TOKEN)
