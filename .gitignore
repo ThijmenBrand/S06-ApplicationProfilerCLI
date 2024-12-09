@@ -3,3 +3,4 @@ config.yml
 *.exe
 temp/
 .vscode/
+tmp/

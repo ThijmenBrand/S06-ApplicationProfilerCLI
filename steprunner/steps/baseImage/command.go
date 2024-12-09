@@ -14,7 +14,11 @@ import (
 
 type BaseImageParams struct {
 	Language string
-	Test     map[string]string
+}
+
+type BaseImageOutput struct {
+	Version     string
+	DockerImage string
 }
 
 func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
@@ -44,7 +48,13 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not find version in output")
 	}
 
-	return &ct.CommandOutput{RawOutput: version}, nil
+	return &ct.CommandOutput{
+		RawOutput: version,
+		OutputObject: &BaseImageOutput{
+			Version:     version,
+			DockerImage: languageConfig.BaseImageProvider,
+		},
+	}, nil
 }
 
 func BuildCommand(langConf configuration.LanguageConfig) (string, error) {

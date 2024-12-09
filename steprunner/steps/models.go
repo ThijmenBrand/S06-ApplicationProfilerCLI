@@ -1,5 +1,24 @@
 package steps
 
+import (
+	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+)
+
+type RunStatus int
+
+const (
+	SuccessStatus     RunStatus = 0
+	SomeFailureStatus RunStatus = 1
+	FailureStatus     RunStatus = 2
+)
+
+type StepOutput struct {
+	StepName   string
+	StepType   string
+	StepStatus RunStatus
+	Output     ct.CommandOutput
+}
+
 type StepFile struct {
 	OS    string               `yaml:"os"`
 	Steps []BaseStepDefinition `yaml:"steps"`

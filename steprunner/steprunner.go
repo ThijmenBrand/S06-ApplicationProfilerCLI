@@ -8,6 +8,7 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/commands"
+	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
@@ -66,7 +67,7 @@ func ParseSteps(client commands.SudoClient) {
 
 	steps.BuildSummary(stepOutput)
 
-	// docker.BuildImage(stepOutput)
+	docker.BuildImage(stepOutput, config)
 }
 
 func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
