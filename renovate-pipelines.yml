@@ -19,6 +19,7 @@ steps:
       git config --global user.name 'Renovate Bot'
       npx --userconfig .npmrc renovate
     env:
+      LOG_LEVEL: debug
       RENOVATE_PLATFORM: azure
       RENOVATE_ENDPOINT: $(RENOVATE_ENDPOINT)
       RENOVATE_TOKEN: $(RENOVATE_TOKEN)

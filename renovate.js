@@ -11,13 +11,13 @@ module.exports = {
       password: process.env.RENOVATE_TOKEN,
     },
   ],
-  repositories: ['S-A-RB01-CMK Application Profiler/Application-Profiler-CLI'],
+  repositories: ['S-A-RB01-CMK%20Application%20Profiler/Application-Profiler-CLI'],
   enabledManagers: ["gomod"], // Enable Go module manager
   packageRules: [
     {
       matchManagers: ["gomod"],
       matchUpdateTypes: ["minor", "patch"],
-      automerge: true, // Optional: Automatically merge minor/patch updates
+      automerge: false, // Optional: Automatically merge minor/patch updates
     }
   ],
   extends: [
