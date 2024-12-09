@@ -11,7 +11,8 @@ module.exports = {
       password: process.env.RENOVATE_TOKEN,
     },
   ],
-  repositories: ['S-A-RB01-CMK%20Application%20Profiler/Application-Profiler-CLI'],
+  logLevel: "debug",
+  repositories: ['S-A-RB01-CMK Application Profiler/Application-Profiler-CLI'],
   enabledManagers: ["gomod"], // Enable Go module manager
   packageRules: [
     {
