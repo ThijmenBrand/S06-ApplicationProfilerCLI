@@ -12,6 +12,7 @@ module.exports = {
     },
   ],
   logLevel: "debug",
+  repositories: ["S-A-RB01-CMK Application Profiler/Application-Profiler-CLI"],
   enabledManagers: ["gomod"], // Enable Go module manager
   packageRules: [
     {
