@@ -37,3 +37,7 @@ steps:
     go build -v .
   workingDirectory: '$(system.defaultWorkingDirectory)'
   displayName: 'Get dependencies, then build'
+
+- script: |
+    go test -v ./...
+  displayName: 'Run unit tests'
