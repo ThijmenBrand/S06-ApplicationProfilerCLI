@@ -101,6 +101,8 @@ func runConnect() error {
 		log.Fatalf("authentication method failed: %s", err)
 	}
 	sudoClient.SetClient(client)
+	sudoClient.SetPassword(os.Getenv(viper.GetString("env.password")))
+	sudoClient.SetClient(client)
 	sudoClient.SetPassword(viper.GetString("env.password"))
 	log.Info("connected successfully")
 
