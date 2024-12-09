@@ -17,7 +17,7 @@ steps:
   - bash: |
       git config --global user.email 'bot@renovateapp.com'
       git config --global user.name 'Renovate Bot'
-      npx --userconfig .npmrc renovate
+      npx --userconfig .npmrc renovate --autodiscover
     env:
       LOG_LEVEL: debug
       RENOVATE_PLATFORM: azure
