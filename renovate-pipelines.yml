@@ -7,7 +7,6 @@ schedules:
 trigger: none
 
 pool:
-  name: "Azure-Pipelines-Local"
   vmImage: 'ubuntu-latest'
 
 container: swissgrc/azure-pipelines-renovate:latest
