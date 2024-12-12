@@ -124,15 +124,42 @@ jobs:
           curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
           dep ensure
       fi
-      go build -v .
+      go build -o $(Build.ArtifactStagingDirectory)/Application-Profiler-CLI.exe .
     workingDirectory: '$(system.defaultWorkingDirectory)'
     displayName: 'Get dependencies, then build'
+
+  - script: |
+      echo "<?xml version=\"1.0\"?>" > $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "<package>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "  <metadata>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "    <id>Application-Profiler</id>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "    <version>1.0.0</version>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "    <authors>S-A-RB01-CMK</authors>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "    <description>A Go application packaged as a NuGet package.</description>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "  </metadata>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "  <files>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "    <file src=\"$(Build.ArtifactStagingDirectory)/Application-Profiler-CLI.exe\" target=\"tools/\" />" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "  </files>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+      echo "</package>" >> $(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec
+    displayName: Generate .nuspec file
   - task: NuGetToolInstaller@1
     displayName: 'NuGet Tool Installer'
 
   - task: NuGetAuthenticate@1
     displayName: 'NuGet Authenticate'
+    inputs:
+        feedUrl: 'Application-profiler-Feed'
+  - task: NuGetCommand@2
+    displayName: 'NuGet Pack'
+    inputs:
+      command: 'pack'
+      packagesToPack: '$(Build.ArtifactStagingDirectory)/Application-Profiler.nuspec'
+      versioningScheme: 'off'
 
-  - script: |
-      nuget.exe push -Source "https://pkgs.dev.azure.com/ThijmenBrand/455db94f-df7d-406f-b3ae-71ea721cd5c6/_packaging/Application-profiler-Feed/nuget/v3/index.json" -ApiKey az $(system.defaultWorkingDirectory)\*.nupkg
-    displayName: Push
+  - task: NuGetCommand@2
+    displayName: 'NuGet Push'
+    inputs:
+      command: 'push'
+      packagesToPush: '$(Build.ArtifactStagingDirectory)/Application-Profiler.nupkg'
+      nuGetFeedType: 'internal'
+      publishVstsFeed: '455db94f-df7d-406f-b3ae-71ea721cd5c6/13dd98e8-43ba-428f-bb52-b8e6d0eb99ea'
