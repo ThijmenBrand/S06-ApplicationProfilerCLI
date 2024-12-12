@@ -134,5 +134,5 @@ jobs:
     displayName: 'NuGet Authenticate'
 
   - script: |
-      nuget.exe push -Source "Application-profiler-Feed" -ApiKey az $(system.defaultWorkingDirectory)
+      nuget.exe push -Source "https://pkgs.dev.azure.com/ThijmenBrand/455db94f-df7d-406f-b3ae-71ea721cd5c6/_packaging/Application-profiler-Feed/nuget/v3/index.json" -ApiKey az $(system.defaultWorkingDirectory)\*.nupkg
     displayName: Push
