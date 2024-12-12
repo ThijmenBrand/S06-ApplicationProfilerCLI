@@ -160,6 +160,6 @@ jobs:
     displayName: 'NuGet Push'
     inputs:
       command: 'push'
-      packagesToPush: '$(Build.ArtifactStagingDirectory)/Application-Profiler.nupkg'
+      packagesToPush: '$(Build.ArtifactStagingDirectory)/Application-Profiler.1.0.0.nupkg'
       nuGetFeedType: 'internal'
       publishVstsFeed: '455db94f-df7d-406f-b3ae-71ea721cd5c6/13dd98e8-43ba-428f-bb52-b8e6d0eb99ea'
