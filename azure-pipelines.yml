@@ -136,20 +136,3 @@ jobs:
       vstsFeedPublish: '455db94f-df7d-406f-b3ae-71ea721cd5c6/13dd98e8-43ba-428f-bb52-b8e6d0eb99ea'
       vstsFeedPackagePublish: 'app-profiler'
       versionOption: 'patch'
-
-- job: DownloadAndTest
-  displayName: Publish Artifacts
-  dependsOn: BuildAndPublish
-  steps:
-    - task: UniversalPackages@0
-      inputs:
-        command: 'download'
-        downloadDirectory: '$(System.DefaultWorkingDirectory)'
-        feedsToUse: 'internal'
-        vstsFeed: '455db94f-df7d-406f-b3ae-71ea721cd5c6/13dd98e8-43ba-428f-bb52-b8e6d0eb99ea'
-        vstsFeedPackage: '7b95efec-30bd-473b-854e-da5716aee080'
-        vstsPackageVersion: '*'
-      #log files
-    - script: 
-        ls -laR
-      displayName: 'list all files'
