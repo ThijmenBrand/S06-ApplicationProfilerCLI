@@ -106,3 +106,33 @@ jobs:
   - script: |
       go test -v ./...
     displayName: 'Run unit tests'
+
+- job: BuildAndPublish
+  displayName: Publish Artifacts
+  dependsOn: BuildApp 
+  steps:
+
+  #build app
+  - script: |
+      go version
+      if [ ! -f go.mod ]; then
+          go mod init sue.com/application-profiler # module path
+      fi
+      go mod tidy
+      go mod download
+      if [ -f Gopkg.toml ]; then
+          curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
+          dep ensure
+      fi
+      go build -v .
+    workingDirectory: '$(system.defaultWorkingDirectory)'
+    displayName: 'Get dependencies, then build'
+  - task: NuGetToolInstaller@1
+    displayName: 'NuGet Tool Installer'
+
+  - task: NuGetAuthenticate@1
+    displayName: 'NuGet Authenticate'
+
+  - script: |
+      nuget.exe push -Source "https://pkgs.dev.azure.com/ThijmenBrand/S-A-RB01-CMK Application Profiler/_packaging/Application-profiler-Feed/nuget/v3/index.json" -ApiKey az $(system.defaultWorkingDirectory)\*.nupkg
+    displayName: Push
