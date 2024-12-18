@@ -10,6 +10,10 @@ import (
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 )
 
+type UserInfoOutput struct {
+	Username string
+}
+
 type UserInfoStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
@@ -27,7 +31,7 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient comman
 		return &ct.CommandOutput{}, err
 	}
 
-	return &ct.CommandOutput{RawOutput: user}, nil
+	return &ct.CommandOutput{RawOutput: user, OutputObject: &UserInfoOutput{Username: user}}, nil
 }
 
 func createUserProcessCommand(startupCommand string) string {

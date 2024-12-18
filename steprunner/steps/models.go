@@ -13,6 +13,7 @@ const (
 )
 
 type StepOutput struct {
+	StepId     string
 	StepName   string
 	StepType   string
 	StepStatus RunStatus

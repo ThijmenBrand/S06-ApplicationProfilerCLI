@@ -10,7 +10,7 @@ steps:
   - name: "Get java version"
     condition: '"{{ language }}" == "java"'
     builtin.steps.base_image:
-      language: "{{language}}"
+      language: "{{ language }}"
 
   - name: Running Process check and get PID
     builtin.steps.runcheck:

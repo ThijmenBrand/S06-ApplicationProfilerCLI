@@ -1,4 +1,4 @@
-package steps
+package utils
 
 import (
 	"fmt"
@@ -6,21 +6,20 @@ import (
 	"strings"
 
 	"github.com/go-viper/mapstructure/v2"
-	"sue.com/application-profiler/utils"
 )
 
-func SubstituteStepVariables(step BaseStepDefinition, config map[string]interface{}) (BaseStepDefinition, error) {
+func SubstituteStepVariables[T interface{}](step *T, config map[string]interface{}) error {
 	var test = map[string]interface{}{}
 	mapstructure.Decode(step, &test)
 
 	err := substituteVariablesInMapRecursive(test, config)
 	if err != nil {
-		return BaseStepDefinition{}, err
+		return err
 	}
 
 	mapstructure.Decode(test, &step)
 
-	return step, nil
+	return nil
 }
 
 func substituteVariablesInMapRecursive(vars map[string]interface{}, config map[string]interface{}) error {
@@ -65,9 +64,9 @@ func replaceVariable(str string, config map[string]interface{}) (string, error) 
 		}
 
 		varName := match[1]
-		varValue, err := utils.GetValueFromPath(config, varName)
+		varValue, err := GetValueFromPath(config, varName)
 		if err != nil {
-			return "", fmt.Errorf("Failed to replace variable in config: %v", varName)
+			return "", fmt.Errorf("failed to replace variable in config: %v", varName)
 		}
 
 		str = strings.ReplaceAll(str, match[0], fmt.Sprintf("%v", varValue))

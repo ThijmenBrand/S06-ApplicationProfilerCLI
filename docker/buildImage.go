@@ -7,8 +7,7 @@ import (
 	"sue.com/application-profiler/docker/layers"
 	"sue.com/application-profiler/steprunner/steps"
 	determinelangue "sue.com/application-profiler/steprunner/steps/determineLangue"
-
-	log "github.com/sirupsen/logrus"
+	"sue.com/application-profiler/utils"
 )
 
 func BuildImage(output []*steps.StepOutput, config map[string]interface{}) error {
@@ -24,17 +23,33 @@ func BuildImage(output []*steps.StepOutput, config map[string]interface{}) error
 		return fmt.Errorf("could not get language config for %s", languageStepOutput.Output.OutputObject.(*determinelangue.DetermineLanguageOutput).Language)
 	}
 
-	for _, layer := range layers.Layers {
-		if !layer.TestRequirements(output, languageConfig) {
-			if layer.LayerRequired {
-				return fmt.Errorf("layer %s is required but requirements are not met", layer.LayerName)
+	imageConfig, err := configuration.LoadDockerfileTemplate(languageConfig.Language)
+	if err != nil {
+		return fmt.Errorf("could not load dockerfile template for %s", languageConfig.Language)
+	}
+
+	// Build the dockerfile
+	for _, layerConfig := range imageConfig.Layers {
+		for name, args := range layerConfig {
+
+			layerFunc, ok := layers.Layers[name]
+			if !ok {
+				return fmt.Errorf("layer %s not found", name)
 			}
 
-			log.Warnf("Skipping layer %s as requirements are not met, this could cause problems for the image", layer.LayerName)
-		}
+			err := utils.SubstituteStepVariables(&args, config)
+			if err != nil {
+				return fmt.Errorf("error substituting variables in layer %s: %s", name, err)
+			}
 
-		result := layer.CreateLayer().Build()
-		fmt.Println(result)
+			layer, err := layerFunc(&args, config)
+			if err != nil {
+				return fmt.Errorf("error building layer %s: %s", name, err)
+			}
+
+			fmt.Println(layer.Layer)
+
+		}
 	}
 
 	return nil
