@@ -69,7 +69,10 @@ func ParseSteps(client commands.SudoClient) {
 
 	steps.BuildSummary(stepOutput)
 
-	docker.BuildImage(stepOutput, config)
+	err := docker.BuildImage(stepOutput, config)
+	if err != nil {
+		log.Errorf("error building image: %s\n", err)
+	}
 }
 
 func RunStep(step *steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {

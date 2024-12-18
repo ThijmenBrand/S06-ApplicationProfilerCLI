@@ -4,12 +4,12 @@ import (
 	"github.com/mitchellh/mapstructure"
 )
 
-type runLayerFormat struct {
-	cmd string
+type RunLayerFormat struct {
+	Cmd string
 }
 
 func BuildRunLayer(args *map[string]interface{}, config map[string]interface{}) (*Layer, error) {
-	runArgs := &runLayerFormat{}
+	runArgs := &RunLayerFormat{}
 	err := mapstructure.Decode(args, runArgs)
 	if err != nil {
 		return nil, err
@@ -17,7 +17,7 @@ func BuildRunLayer(args *map[string]interface{}, config map[string]interface{}) 
 
 	layer := Layer{}
 	layer.LayerName = "RUN"
-	layer.Layer = layer.LayerName + " " + runArgs.cmd
+	layer.Layer = layer.LayerName + " " + runArgs.Cmd
 
 	return &layer, nil
 }
