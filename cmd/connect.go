@@ -102,8 +102,6 @@ func runConnect() error {
 	}
 	sudoClient.SetClient(client)
 	sudoClient.SetPassword(os.Getenv(viper.GetString("env.password")))
-	sudoClient.SetClient(client)
-	sudoClient.SetPassword(viper.GetString("env.password"))
 	log.Info("connected successfully")
 
 	defer sudoClient.CloseClient()
