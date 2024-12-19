@@ -9,15 +9,15 @@ import (
 )
 
 func SubstituteStepVariables[T interface{}](step *T, config map[string]interface{}) error {
-	var test = map[string]interface{}{}
-	mapstructure.Decode(step, &test)
+	var tempMap = map[string]interface{}{}
+	mapstructure.Decode(step, &tempMap)
 
-	err := substituteVariablesInMapRecursive(test, config)
+	err := substituteVariablesInMapRecursive(tempMap, config)
 	if err != nil {
 		return err
 	}
 
-	mapstructure.Decode(test, &step)
+	mapstructure.Decode(tempMap, &step)
 
 	return nil
 }
