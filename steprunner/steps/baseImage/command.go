@@ -2,6 +2,7 @@ package base_image
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/go-viper/mapstructure/v2"
 
@@ -44,6 +45,7 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands
 	}
 	//TODO: use fallback version if version is not found
 	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
+	version = strings.Split(version, ".")[0]
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not find version in output")
 	}

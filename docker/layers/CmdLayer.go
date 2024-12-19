@@ -18,6 +18,9 @@ func BuildCmdLayer(args *map[string]interface{}, config map[string]interface{}) 
 	}
 
 	splitArgs := strings.Split(cmdArgs.Command, " ")
+	for i, arg := range splitArgs {
+		splitArgs[i] = "\"" + arg + "\""
+	}
 
 	layer := Layer{}
 	layer.LayerName = "CMD"

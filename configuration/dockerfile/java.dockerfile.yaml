@@ -17,8 +17,9 @@ layers:
                   directory: "{{ application.app_path }}"
 
         - layers.copy:
-                  from: "{{ configuration.temporary_path }}"
+                  from: "{{ configuration.temporary_path }}/{{ application.app_path }}"
                   to: "."
+                  owner: "{{ output.builtin.steps.userinfo.username }}"
 
         - layers.cmd:
                   command: "{{ application.start_command }}"
