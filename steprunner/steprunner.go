@@ -69,7 +69,6 @@ func ParseSteps(client commands.ISudoClient) {
 	steps.BuildSummary(stepOutput)
 }
 
-
 func RunStep(step *steps.BaseStepDefinition, client commands.ISudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
 	for stepType, stepContent := range step.Step {
 		vars, ok := stepContent.(map[string]interface{})

@@ -3,7 +3,6 @@ package steps
 import (
 	"fmt"
 
-
 	base_image "sue.com/application-profiler/steprunner/steps/baseImage"
 	"sue.com/application-profiler/steprunner/steps/cat"
 	"sue.com/application-profiler/steprunner/steps/checkPid"
@@ -34,16 +33,7 @@ const (
 	ConstructDockferfile     = "builtin.steps.dockerfile"
 )
 
-
-type StepOutput struct {
-	StepName   string
-	StepType   string
-	StepStatus RunStatus
-	Output     ct.CommandOutput
-}
-
 type StepFunc func(map[string]interface{}, commands.ISudoClient, map[string]interface{}) (*ct.CommandOutput, error)
-
 
 var NameCommandMap = map[string]StepFunc{
 	DetermineLanguageCommand: determinelangue.DetermineLanguageCommand,

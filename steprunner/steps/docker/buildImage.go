@@ -23,7 +23,7 @@ type DetermineLanguageOutput struct {
 	NumLayers int
 }
 
-func BuildDockerfileCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func BuildDockerfileCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	parameters := &constructDockerfileParams{}
 	err := mapstructure.Decode(args, parameters)
 	if err != nil {

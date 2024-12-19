@@ -16,7 +16,7 @@ type DetermineLanguageOutput struct {
 	Language string
 }
 
-func DetermineLanguageCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func DetermineLanguageCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	parameters := &determineLanguageParams{}
 	err := mapstructure.Decode(args, parameters)
 	if err != nil {
