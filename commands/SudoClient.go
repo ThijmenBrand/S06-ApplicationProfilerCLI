@@ -22,7 +22,6 @@ type ISudoClient interface {
 	RunCommand(command string) (string, error)
 	GrantPasswordlessSudo(username string) error
 	RemovePasswordlessSudo(username string) error
-	checkPasswordlessSudo() bool
 }
 
 type SudoClient struct {
