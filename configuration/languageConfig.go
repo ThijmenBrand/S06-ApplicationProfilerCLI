@@ -14,8 +14,6 @@ type LanguageConfig struct {
 	ArtifactType      string `yaml:"artifact_type"`
 }
 
-type GetLanguageConfigFunc func(language string) (LanguageConfig, error)
-
 func GetLanguageConfig(language string) (LanguageConfig, error) {
 	filePath := "configuration/langs/" + language + ".yml"
 	err := utils.FindFile(filePath)
