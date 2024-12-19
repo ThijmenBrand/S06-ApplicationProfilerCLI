@@ -44,19 +44,22 @@ func BuildDockerfileCommand(args map[string]interface{}, sudoClient commands.Sud
 
 			layerFunc, ok := layers.Layers[name]
 			if !ok {
-				return ct.GetEmptyCommandOutput(), fmt.Errorf("layer %s not found", name)
+				log.Errorf("layer %s not found", name)
+				continue
 			}
 
 			err := utils.SubstituteStepVariables(&args, config)
 			if err != nil {
-				return ct.GetEmptyCommandOutput(), fmt.Errorf("error substituting variables in layer %s: %s", name, err)
+				log.Errorf("error building layer %s: %s", name, err)
+				continue
 			}
 
 			log.Debugf("Building layer %s", name)
 
 			layer, err := layerFunc(&args, config)
 			if err != nil {
-				return ct.GetEmptyCommandOutput(), fmt.Errorf("error building layer %s: %s", name, err)
+				log.Errorf("error building layer %s: %s", name, err)
+				continue
 			}
 
 			utils.WriteToFile(parameters.Output+"/Dockerfile", layer.Layer)
