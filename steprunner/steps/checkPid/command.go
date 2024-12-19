@@ -14,11 +14,13 @@ type runCheckStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
+
 type RunCheckOutput struct {
 	Pid string
 }
 
-func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+
 	runCheckArgs := &runCheckStepFormat{}
 	err := mapstructure.Decode(args, runCheckArgs)
 	if err != nil {
@@ -47,7 +49,7 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 func BuildCatCommand(startupCommand string) string {
 	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
 	commandBuilder := commandbuilder.GetCommandBuilder()
-	commandBuilder.SetCommand("pgrep -af ")
+	commandBuilder.SetCommand("pgrep -af")
 	commandBuilder.AddParameter(escapedPartialMatch)
 	commandBuilder.AddPipe()
 	commandBuilder.AddParameter("grep -v grep")

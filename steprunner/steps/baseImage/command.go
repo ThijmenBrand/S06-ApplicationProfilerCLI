@@ -17,12 +17,13 @@ type BaseImageParams struct {
 	Language string
 }
 
+
 type BaseImageOutput struct {
 	Version     string
 	DockerImage string
 }
 
-func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := mapstructure.Decode(args, baseImageArgs)
 	if err != nil {

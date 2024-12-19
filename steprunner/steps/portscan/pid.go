@@ -18,7 +18,7 @@ type PidOutput struct {
 	Pid string
 }
 
-func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	pidArgs := &PidStepFormat{}
 	err := mapstructure.Decode(args, pidArgs)
 	if err != nil {

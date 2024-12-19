@@ -24,14 +24,14 @@ type ExtractOutput struct {
 	DestinationPathList string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func ExecuteExtractStep(args map[string]interface{}, client commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	extractStepArgs := &ExtractStepFormat{}
 	err := mapstructure.Decode(args, extractStepArgs)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	sftpClient, err := commands.CreateRootSftpClient(&client)
+	sftpClient, err := commands.CreateRootSftpClient(client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}

@@ -19,7 +19,7 @@ type GetParentOutput struct {
 	ParentPath string
 }
 
-func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func ExecuteGetPathParent(args map[string]interface{}, client commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	// Client is 'nil-ed' since is not used.
 	_ = client
 

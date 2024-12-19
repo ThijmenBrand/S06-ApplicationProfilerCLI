@@ -15,7 +15,7 @@ import (
 	"sue.com/application-profiler/utils"
 )
 
-func ParseSteps(client commands.SudoClient) {
+func ParseSteps(client commands.ISudoClient) {
 	var stepFile steps.StepFile
 	utils.ParseYamlFromFile("configuration/steps/linux.yml", &stepFile)
 
@@ -69,7 +69,8 @@ func ParseSteps(client commands.SudoClient) {
 	steps.BuildSummary(stepOutput)
 }
 
-func RunStep(step *steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
+
+func RunStep(step *steps.BaseStepDefinition, client commands.ISudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
 	for stepType, stepContent := range step.Step {
 		vars, ok := stepContent.(map[string]interface{})
 		if !ok {

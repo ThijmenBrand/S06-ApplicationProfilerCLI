@@ -27,7 +27,7 @@ type FindOutput struct {
 	PathList []string
 }
 
-func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+func ExecuteFindCommand(args map[string]interface{}, client commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	findStepArgs := &FindStepFormat{}
 	err := mapstructure.Decode(args, findStepArgs)
 	if err != nil {
