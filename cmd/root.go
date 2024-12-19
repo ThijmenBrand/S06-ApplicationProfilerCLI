@@ -13,10 +13,18 @@ var rootCmd = &cobra.Command{
 	PreRun: toggleDebug,
 	Use:    "application-profiler",
 	Short:  "Create docker images based on running applications inside of a VM",
-	Long: `The application-profiler tool is used to create docker images based on
-	running application inside of virtual machines. The tool is desgind to be
-	as easy and low effort to use as possible and requires only minimal configuration.
-	`,
+	Long: `
+          ____                ____ _  __           
+  ____ _ / __ \ _____ ____   / __/(_)/ /___   _____
+ / __  // /_/ // ___// __ \ / /_ / // // _ \ / ___/
+/ /_/ // ____// /   / /_/ // __// // //  __// /    
+\__,_//_/    /_/    \____//_/  /_//_/ \___//_/     
+                                                  
+Used to create docker images based on running application inside of virtual machines. 
+Designed to be as easy and low effort to use as possible with minimal configuration.
+
+By Team 2 of S-A-RB01-CMK Fontys FHICT 2024.
+`,
 }
 
 func Execute() {
