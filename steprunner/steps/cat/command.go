@@ -16,7 +16,7 @@ type CatStepOutput struct {
 	FileContent string
 }
 
-func ExecuteCatCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteCatCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	catArgs := &CatStepFormat{}
 	err := mapstructure.Decode(args, catArgs)
 	if err != nil {

@@ -8,6 +8,7 @@ import (
 	"sue.com/application-profiler/steprunner/steps/checkPid"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	determinelangue "sue.com/application-profiler/steprunner/steps/determineLangue"
+	"sue.com/application-profiler/steprunner/steps/docker"
 	"sue.com/application-profiler/steprunner/steps/find"
 
 	"sue.com/application-profiler/commands"
@@ -17,7 +18,7 @@ import (
 	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
-type StepFunc func(map[string]interface{}, commands.SudoClient) (*ct.CommandOutput, error)
+type StepFunc func(map[string]interface{}, commands.SudoClient, map[string]interface{}) (*ct.CommandOutput, error)
 
 const (
 	DetermineLanguageCommand = "builtin.steps.detect_language"
@@ -31,6 +32,7 @@ const (
 	CheckPidCommand          = "builtin.steps.runcheck"
 	PortScanCommand          = "builtin.steps.portscan"
 	PidScanCommand           = "builtin.steps.pidscan"
+	ConstructDockferfile     = "builtin.steps.dockerfile"
 )
 
 var NameCommandMap = map[string]StepFunc{
@@ -45,6 +47,7 @@ var NameCommandMap = map[string]StepFunc{
 	CheckPidCommand:          checkPid.ExecuteRunCheckCommand,
 	PidScanCommand:           portscan.ExecuteGetPidCommand,
 	PortScanCommand:          portscan.ExecuteGetPortCommand,
+	ConstructDockferfile:     docker.BuildDockerfileCommand,
 }
 
 func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
@@ -53,7 +56,7 @@ func RunBuiltinCommand(stepName string, stepType string, vars map[string]interfa
 		return nil, fmt.Errorf("could not find step type %s", stepType)
 	}
 
-	output, err := stepFunc(vars, client)
+	output, err := stepFunc(vars, client, config)
 	if err != nil {
 		return nil, err
 	}

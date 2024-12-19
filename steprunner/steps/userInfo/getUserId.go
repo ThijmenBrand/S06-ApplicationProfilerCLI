@@ -16,7 +16,7 @@ type UserIdOutput struct {
 	UserId string
 }
 
-func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	userIdArgs := &UserIdStepFormat{}
 	err := mapstructure.Decode(args, userIdArgs)
 	if err != nil {

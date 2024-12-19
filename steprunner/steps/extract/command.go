@@ -24,7 +24,7 @@ type ExtractOutput struct {
 	DestinationPathList string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	extractStepArgs := &ExtractStepFormat{}
 	err := mapstructure.Decode(args, extractStepArgs)
 	if err != nil {

@@ -18,7 +18,7 @@ type RunCheckOutput struct {
 	Pid string
 }
 
-func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	runCheckArgs := &runCheckStepFormat{}
 	err := mapstructure.Decode(args, runCheckArgs)
 	if err != nil {

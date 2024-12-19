@@ -35,3 +35,8 @@ steps:
     builtin.steps.extract:
       paths: "{{ application.app_path }}"
       output: "{{ configuration.temporary_path }}"
+
+  - name: "Build dockerfile"
+    builtin.steps.dockerfile:
+      language: "{{ language }}"
+      output: "{{ configuration.outpath }}"

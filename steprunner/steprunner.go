@@ -10,7 +10,6 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/docker"
 	"sue.com/application-profiler/steprunner/steps"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
@@ -68,11 +67,6 @@ func ParseSteps(client commands.SudoClient) {
 	color.Green("[✓] finished running steps")
 
 	steps.BuildSummary(stepOutput)
-
-	err := docker.BuildImage(stepOutput, config)
-	if err != nil {
-		log.Errorf("error building image: %s\n", err)
-	}
 }
 
 func RunStep(step *steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
