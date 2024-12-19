@@ -15,7 +15,11 @@ type GetParentStepFormat struct {
 	Row        int
 }
 
-func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
+type GetParentOutput struct {
+	ParentPath string
+}
+
+func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	// Client is 'nil-ed' since is not used.
 	_ = client
 
@@ -36,5 +40,10 @@ func ExecuteGetPathParent(args map[string]interface{}, client commands.SudoClien
 		}
 	}
 
-	return &ct.CommandOutput{RawOutput: output}, nil
+	return &ct.CommandOutput{
+		RawOutput: output,
+		OutputObject: &GetParentOutput{
+			ParentPath: output,
+		},
+	}, nil
 }

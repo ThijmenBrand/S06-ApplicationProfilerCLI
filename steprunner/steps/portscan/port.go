@@ -13,7 +13,11 @@ type PortStepFormat struct {
 	Pid string `yaml:"PID"`
 }
 
-func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+type PortOutput struct {
+	Port string
+}
+
+func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	portArgs := &PortStepFormat{}
 	err := mapstructure.Decode(args, portArgs)
 	if err != nil {
@@ -26,7 +30,12 @@ func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.Sudo
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	return &ct.CommandOutput{RawOutput: output}, nil
+	return &ct.CommandOutput{
+		RawOutput: output,
+		OutputObject: &PortOutput{
+			Port: output,
+		},
+	}, nil
 }
 
 func BuildPortcommand(pid string) string {

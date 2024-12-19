@@ -1,10 +1,12 @@
 package steprunner
 
 import (
+	"strings"
 	"time"
 
 	"github.com/briandowns/spinner"
 	"github.com/fatih/color"
+	"github.com/fatih/structs"
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/commands"
@@ -30,7 +32,7 @@ func ParseSteps(client commands.SudoClient) {
 		sp.Start()
 
 		// substitutes the variables with {{ }} with their values.
-		parsedStep, err := steps.SubstituteStepVariables(step, config)
+		err := utils.SubstituteStepVariables[steps.BaseStepDefinition](&step, config)
 		if err != nil {
 			sp.Stop()
 			log.Errorf("error substituting variables: %s\n", err)
@@ -38,7 +40,7 @@ func ParseSteps(client commands.SudoClient) {
 		}
 
 		// Checks for the 'conditional' field.
-		conditionPass, err := checkStepCondition(parsedStep.Condition)
+		conditionPass, err := checkStepCondition(step.Condition)
 		if err != nil {
 			sp.Stop()
 			log.Errorf("error evaluating expression: %s\n", err)
@@ -46,12 +48,12 @@ func ParseSteps(client commands.SudoClient) {
 		} else if !conditionPass {
 			sp.Stop()
 			log.Infof("skipping step '%s' as conditional not passing.", step.Name)
-			stepOutput = append(stepOutput, getSkippedStepOutput(parsedStep))
+			stepOutput = append(stepOutput, getSkippedStepOutput(&step))
 			continue
 		}
 
 		// run and execute the step.
-		output, err := RunStep(parsedStep, client, config)
+		output, err := RunStep(&step, client, config)
 		if err != nil {
 			sp.Stop()
 			log.Errorf("error running step %s: %s\n", step.Name, err)
@@ -65,11 +67,9 @@ func ParseSteps(client commands.SudoClient) {
 	color.Green("[✓] finished running steps")
 
 	steps.BuildSummary(stepOutput)
-
-	// docker.BuildImage(stepOutput)
 }
 
-func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
+func RunStep(step *steps.BaseStepDefinition, client commands.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
 	for stepType, stepContent := range step.Step {
 		vars, ok := stepContent.(map[string]interface{})
 		if !ok {
@@ -77,9 +77,12 @@ func RunStep(step steps.BaseStepDefinition, client commands.SudoClient, config m
 		}
 
 		output, err := steps.RunBuiltinCommand(step.Name, stepType, vars, config, client)
+		output.StepId = stepType
 		if err != nil {
 			return nil, err
 		}
+
+		appendToConfig(config, "output."+stepType, output.Output.OutputObject)
 
 		if step.Output != "" {
 			config[step.Output] = output.Output.RawOutput
@@ -111,11 +114,29 @@ func checkStepCondition(checkStepCondition string) (bool, error) {
 	return true, nil
 }
 
-func getSkippedStepOutput(parsedStep steps.BaseStepDefinition) *steps.StepOutput {
+func getSkippedStepOutput(parsedStep *steps.BaseStepDefinition) *steps.StepOutput {
 	return &steps.StepOutput{
 		StepName:   parsedStep.Name,
 		StepType:   "-",
 		StepStatus: steps.SomeFailureStatus,
 		Output:     ct.CommandOutput{FailureMessage: "step skipped. conditional not passing."},
 	}
+}
+
+func appendToConfig(config map[string]interface{}, key string, value interface{}) {
+	if strings.Contains(key, ".") {
+		keys := strings.Split(key, ".")
+		for i := 0; i < len(keys)-1; i++ {
+			if _, ok := config[keys[i]]; !ok {
+				config[keys[i]] = make(map[string]interface{})
+			}
+			config = config[keys[i]].(map[string]interface{})
+		}
+		key = keys[len(keys)-1]
+		config[key] = structs.Map(value)
+
+		return
+	}
+
+	config[key] = structs.Map(value)
 }

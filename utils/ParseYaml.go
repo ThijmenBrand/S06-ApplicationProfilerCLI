@@ -12,6 +12,10 @@ import (
 func GetValueFromPath(data map[string]interface{}, path string) (reflect.Value, error) {
 	keys := strings.Split(path, ".")
 
+	for i, key := range keys {
+		keys[i] = strings.ToLower(key)
+	}
+
 	//get the value out of the data struct by following the path
 	current := reflect.ValueOf(data)
 	for _, key := range keys {
@@ -20,7 +24,18 @@ func GetValueFromPath(data map[string]interface{}, path string) (reflect.Value, 
 		}
 
 		if current.Kind() == reflect.Map {
-			current = current.MapIndex(reflect.ValueOf(key))
+			found := false
+			for _, mapKey := range current.MapKeys() {
+				if strings.ToLower(mapKey.String()) == key {
+					current = current.MapIndex(mapKey)
+					found = true
+					break
+				}
+			}
+
+			if !found {
+				return reflect.Value{}, fmt.Errorf("could not find key %s in map", key)
+			}
 
 			if current.Kind() != reflect.Invalid {
 				current = current.Elem()

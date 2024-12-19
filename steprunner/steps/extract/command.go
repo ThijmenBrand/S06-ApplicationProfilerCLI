@@ -20,7 +20,11 @@ type ExtractStepFormat struct {
 	Output string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
+type ExtractOutput struct {
+	DestinationPathList string
+}
+
+func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	extractStepArgs := &ExtractStepFormat{}
 	err := mapstructure.Decode(args, extractStepArgs)
 	if err != nil {
@@ -45,7 +49,13 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.SudoClient)
 
 	failureMessage := constructFailureMessage(skippedPaths)
 
-	return &ct.CommandOutput{RawOutput: destPathList, FailureMessage: failureMessage}, err
+	return &ct.CommandOutput{
+		RawOutput: destPathList,
+		OutputObject: &ExtractOutput{
+			DestinationPathList: destPathList,
+		},
+		FailureMessage: failureMessage,
+	}, err
 }
 
 func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir string) ([]string, string) {

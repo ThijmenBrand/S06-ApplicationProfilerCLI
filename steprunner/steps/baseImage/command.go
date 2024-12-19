@@ -2,6 +2,7 @@ package base_image
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/go-viper/mapstructure/v2"
 
@@ -14,10 +15,14 @@ import (
 
 type BaseImageParams struct {
 	Language string
-	Test     map[string]string
 }
 
-func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+type BaseImageOutput struct {
+	Version     string
+	DockerImage string
+}
+
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	baseImageArgs := &BaseImageParams{}
 	err := mapstructure.Decode(args, baseImageArgs)
 	if err != nil {
@@ -40,11 +45,18 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands
 	}
 	//TODO: use fallback version if version is not found
 	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
+	version = strings.Split(version, ".")[0]
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not find version in output")
 	}
 
-	return &ct.CommandOutput{RawOutput: version}, nil
+	return &ct.CommandOutput{
+		RawOutput: version,
+		OutputObject: &BaseImageOutput{
+			Version:     version,
+			DockerImage: languageConfig.BaseImageProvider,
+		},
+	}, nil
 }
 
 func BuildCommand(langConf configuration.LanguageConfig) (string, error) {

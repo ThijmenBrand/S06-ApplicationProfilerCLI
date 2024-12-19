@@ -14,7 +14,11 @@ type PidStepFormat struct {
 	Language string `yaml:"language"`
 }
 
-func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+type PidOutput struct {
+	Pid string
+}
+
+func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	pidArgs := &PidStepFormat{}
 	err := mapstructure.Decode(args, pidArgs)
 	if err != nil {
@@ -32,7 +36,12 @@ func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.SudoC
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	return &ct.CommandOutput{RawOutput: output}, nil
+	return &ct.CommandOutput{
+		RawOutput: output,
+		OutputObject: &PidOutput{
+			Pid: output,
+		},
+	}, nil
 }
 
 func BuildScanCommand(langConf configuration.LanguageConfig) (string, error) {

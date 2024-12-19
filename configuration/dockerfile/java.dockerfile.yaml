@@ -1,0 +1,25 @@
+layers:
+        - layers.from:
+                  image: "{{ output.builtin.steps.base_image.dockerimage }}"
+                  version: "{{ output.builtin.steps.base_image.version }}"
+
+        - layers.expose:
+                  port: "{{ output.builtin.steps.portscan.port }}"
+                  protocol: "tcp"
+
+        - layers.run:
+                  cmd: useradd -ms /bin/bash {{ output.builtin.steps.userinfo.username }} -u {{ output.builtin.steps.userid.userid }}
+
+        - layers.user:
+                  username: "{{ output.builtin.steps.userinfo.username }}"
+
+        - layers.workdir:
+                  directory: "{{ application.app_path }}"
+
+        - layers.copy:
+                  from: "{{ configuration.temporary_path }}/{{ application.app_path }}"
+                  to: "."
+                  owner: "{{ output.builtin.steps.userinfo.username }}"
+
+        - layers.cmd:
+                  command: "{{ application.start_command }}"

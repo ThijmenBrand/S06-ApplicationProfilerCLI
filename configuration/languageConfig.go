@@ -2,7 +2,6 @@ package configuration
 
 import (
 	log "github.com/sirupsen/logrus"
-
 	"sue.com/application-profiler/utils"
 )
 

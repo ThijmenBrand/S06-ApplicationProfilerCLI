@@ -23,7 +23,11 @@ type FindStepFormat struct {
 	PostProcessFilter string
 }
 
-func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient) (*ct.CommandOutput, error) {
+type FindOutput struct {
+	PathList []string
+}
+
+func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	findStepArgs := &FindStepFormat{}
 	err := mapstructure.Decode(args, findStepArgs)
 	if err != nil {
@@ -73,7 +77,13 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.SudoClient)
 		failureMessage += "\n see logs for details."
 	}
 
-	return &ct.CommandOutput{RawOutput: combinedOutput, FailureMessage: failureMessage}, nil
+	return &ct.CommandOutput{
+		RawOutput: combinedOutput,
+		OutputObject: &FindOutput{
+			PathList: strings.Split(combinedOutput, "\n"),
+		},
+		FailureMessage: failureMessage,
+	}, nil
 }
 
 func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, PruneFinds bool, TargetTypes []string) string {

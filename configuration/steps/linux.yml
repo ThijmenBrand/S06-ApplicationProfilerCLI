@@ -2,10 +2,15 @@
 os: Linux
 
 steps:
+  - name: "Determine application language"
+    builtin.steps.detect_language:
+      language: "{{ application.language }}"
+    out: language
+
   - name: "Get java version"
-    condition: '"{{ application.language }}" == "java"'
+    condition: '"{{ language }}" == "java"'
     builtin.steps.base_image:
-      language: "{{application.language}}"
+      language: "{{ language }}"
 
   - name: Running Process check and get PID
     builtin.steps.runcheck:
@@ -30,3 +35,8 @@ steps:
     builtin.steps.extract:
       paths: "{{ application.app_path }}"
       output: "{{ configuration.temporary_path }}"
+
+  - name: "Build dockerfile"
+    builtin.steps.dockerfile:
+      language: "{{ language }}"
+      output: "{{ configuration.outpath }}"

@@ -2,8 +2,9 @@ package checkPid
 
 import (
 	"fmt"
-	"github.com/go-viper/mapstructure/v2"
 	"strings"
+
+	"github.com/go-viper/mapstructure/v2"
 	"sue.com/application-profiler/commands"
 	"sue.com/application-profiler/commands/commandbuilder"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
@@ -13,7 +14,11 @@ type runCheckStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient) (*ct.CommandOutput, error) {
+type RunCheckOutput struct {
+	Pid string
+}
+
+func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	runCheckArgs := &runCheckStepFormat{}
 	err := mapstructure.Decode(args, runCheckArgs)
 	if err != nil {
@@ -31,7 +36,12 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	return &ct.CommandOutput{RawOutput: output}, nil
+	return &ct.CommandOutput{
+		RawOutput: output,
+		OutputObject: &RunCheckOutput{
+			Pid: output,
+		},
+	}, nil
 }
 
 func BuildCatCommand(startupCommand string) string {
