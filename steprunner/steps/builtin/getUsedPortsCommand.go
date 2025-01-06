@@ -1,30 +1,29 @@
-package portscan
+package builtin
 
 import (
 	"strings"
 
-	"github.com/go-viper/mapstructure/v2"
-	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/commands/commandbuilder"
+	"sue.com/application-profiler/commandbuilder"
+	"sue.com/application-profiler/connectionmodule"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	"sue.com/application-profiler/utils"
 )
 
-type PortStepFormat struct {
+type portStepFormat struct {
 	Pid string `yaml:"PID"`
 }
 
-type PortOutput struct {
+type portOutput struct {
 	Port string
 }
 
-func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	portArgs := &PortStepFormat{}
-	err := mapstructure.Decode(args, portArgs)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func ExecuteGetPortCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, portArgs, ok := utils.ParseStepArguments[portStepFormat](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
-	command := BuildPortcommand(strings.TrimSpace(portArgs.Pid))
+	command := buildPortcommand(strings.TrimSpace(portArgs.Pid))
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
@@ -32,13 +31,13 @@ func ExecuteGetPortCommand(args map[string]interface{}, sudoClient commands.ISud
 
 	return &ct.CommandOutput{
 		RawOutput: output,
-		OutputObject: &PortOutput{
+		OutputObject: &portOutput{
 			Port: output,
 		},
 	}, nil
 }
 
-func BuildPortcommand(pid string) string {
+func buildPortcommand(pid string) string {
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("ss -tulnp")
 	commandBuilder.AddPipe()

@@ -9,15 +9,15 @@ import (
 	"github.com/fatih/structs"
 	log "github.com/sirupsen/logrus"
 
-	"sue.com/application-profiler/commands"
+	"sue.com/application-profiler/connectionmodule"
 	"sue.com/application-profiler/steprunner/steps"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
-func ParseSteps(client commands.ISudoClient) {
+func ParseSteps(client connectionmodule.SudoClient) {
 	var stepFile steps.StepFile
-	utils.ParseYamlFromFile("configuration/steps/linux.yml", &stepFile)
+	utils.ParseYamlFromFile("config/steps/linux.yml", &stepFile)
 
 	var stepOutput []*steps.StepOutput
 
@@ -69,7 +69,7 @@ func ParseSteps(client commands.ISudoClient) {
 	steps.BuildSummary(stepOutput)
 }
 
-func RunStep(step *steps.BaseStepDefinition, client commands.ISudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
+func RunStep(step *steps.BaseStepDefinition, client connectionmodule.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
 	for stepType, stepContent := range step.Step {
 		vars, ok := stepContent.(map[string]interface{})
 		if !ok {
@@ -77,10 +77,12 @@ func RunStep(step *steps.BaseStepDefinition, client commands.ISudoClient, config
 		}
 
 		output, err := steps.RunBuiltinCommand(step.Name, stepType, vars, config, client)
-		output.StepId = stepType
-		if err != nil {
+		if err != nil && step.FailOnError {
+			log.Fatal(err)
+		} else if err != nil {
 			return nil, err
 		}
+		output.StepId = stepType
 
 		appendToConfig(config, "output."+stepType, output.Output.OutputObject)
 

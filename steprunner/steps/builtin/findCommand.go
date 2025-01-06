@@ -1,4 +1,4 @@
-package find
+package builtin
 
 import (
 	"fmt"
@@ -6,15 +6,13 @@ import (
 
 	log "github.com/sirupsen/logrus"
 
-	"github.com/go-viper/mapstructure/v2"
-
-	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/commands/commandbuilder"
+	"sue.com/application-profiler/commandbuilder"
+	"sue.com/application-profiler/connectionmodule"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
-type FindStepFormat struct {
+type findStepFormat struct {
 	ScanLocations     []string
 	ScanFlag          string
 	ScanPattern       string
@@ -23,22 +21,21 @@ type FindStepFormat struct {
 	PostProcessFilter string
 }
 
-type FindOutput struct {
+type findOutput struct {
 	PathList []string
 }
 
-func ExecuteFindCommand(args map[string]interface{}, client commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	findStepArgs := &FindStepFormat{}
-	err := mapstructure.Decode(args, findStepArgs)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, findStepArgs, ok := utils.ParseStepArguments[findStepFormat](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
 	combinedOutput := ""
 	firstPassed := false
 	var failedToScan []string
 	for _, location := range findStepArgs.ScanLocations {
-		command := BuildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
+		command := buildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
 		output, err := client.RunCommand(command)
 		if err != nil {
 			log.Warnf("skipping path due to failure to run scan on '%s'. %s\n", location, err.Error())
@@ -79,14 +76,14 @@ func ExecuteFindCommand(args map[string]interface{}, client commands.ISudoClient
 
 	return &ct.CommandOutput{
 		RawOutput: combinedOutput,
-		OutputObject: &FindOutput{
+		OutputObject: &findOutput{
 			PathList: strings.Split(combinedOutput, "\n"),
 		},
 		FailureMessage: failureMessage,
 	}, nil
 }
 
-func BuildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, PruneFinds bool, TargetTypes []string) string {
+func buildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, PruneFinds bool, TargetTypes []string) string {
 	builder := commandbuilder.GetCommandBuilder()
 	builder.SetCommandName("find")
 	builder.SetCommand("find")

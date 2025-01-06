@@ -8,30 +8,27 @@ import (
 	"github.com/pkg/sftp"
 	log "github.com/sirupsen/logrus"
 
-	"github.com/go-viper/mapstructure/v2"
-
-	"sue.com/application-profiler/commands"
+	"sue.com/application-profiler/connectionmodule"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
-type ExtractStepFormat struct {
+type extractStepFormat struct {
 	Paths  string
 	Output string
 }
 
-type ExtractOutput struct {
+type extractOutput struct {
 	DestinationPathList string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	extractStepArgs := &ExtractStepFormat{}
-	err := mapstructure.Decode(args, extractStepArgs)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, extractStepArgs, ok := utils.ParseStepArguments[extractStepFormat](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
-	sftpClient, err := commands.CreateRootSftpClient(client)
+	sftpClient, err := connectionmodule.CreateRootSftpClient(&client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
@@ -51,7 +48,7 @@ func ExecuteExtractStep(args map[string]interface{}, client commands.ISudoClient
 
 	return &ct.CommandOutput{
 		RawOutput: destPathList,
-		OutputObject: &ExtractOutput{
+		OutputObject: &extractOutput{
 			DestinationPathList: destPathList,
 		},
 		FailureMessage: failureMessage,
@@ -99,7 +96,7 @@ func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir str
 	return skippedPaths, destPathList
 }
 
-func createTempDir(arguments ExtractStepFormat) (string, error) {
+func createTempDir(arguments extractStepFormat) (string, error) {
 	basePath, err := utils.GetProgramPath()
 	if err != nil {
 		return "", err

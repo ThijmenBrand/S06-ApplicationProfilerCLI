@@ -1,41 +1,37 @@
-package base_image
+package builtin
 
 import (
 	"fmt"
 	"strings"
 
-	"github.com/go-viper/mapstructure/v2"
-
-	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/commands/commandbuilder"
-	"sue.com/application-profiler/configuration"
+	"sue.com/application-profiler/commandbuilder"
+	"sue.com/application-profiler/configurationmodule"
+	"sue.com/application-profiler/connectionmodule"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
-type BaseImageParams struct {
+type baseImageParams struct {
 	Language string
 }
 
-
-type BaseImageOutput struct {
+type baseImageOutput struct {
 	Version     string
 	DockerImage string
 }
 
-func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	baseImageArgs := &BaseImageParams{}
-	err := mapstructure.Decode(args, baseImageArgs)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, baseImageArgs, ok := utils.ParseStepArguments[baseImageParams](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
-	languageConfig, err := configuration.GetLanguageConfig(baseImageArgs.Language)
+	languageConfig, err := configurationmodule.GetLanguageConfig(baseImageArgs.Language)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
 	}
 
-	command, err := BuildCommand(languageConfig)
+	command, err := buildLanguageCommand(languageConfig)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
@@ -44,7 +40,7 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
-	//TODO: use fallback version if version is not found
+
 	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
 	version = strings.Split(version, ".")[0]
 	if err != nil {
@@ -53,14 +49,14 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient commands
 
 	return &ct.CommandOutput{
 		RawOutput: version,
-		OutputObject: &BaseImageOutput{
+		OutputObject: &baseImageOutput{
 			Version:     version,
 			DockerImage: languageConfig.BaseImageProvider,
 		},
 	}, nil
 }
 
-func BuildCommand(langConf configuration.LanguageConfig) (string, error) {
+func buildLanguageCommand(langConf configurationmodule.LanguageConfig) (string, error) {
 	builder := commandbuilder.GetCommandBuilder()
 	builder.SetCommandName(langConf.Language + " base image")
 

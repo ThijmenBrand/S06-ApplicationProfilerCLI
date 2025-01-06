@@ -1,24 +1,17 @@
 package cmd
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
-
-	"github.com/melbahja/goph"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
-
-	"sue.com/application-profiler/commands"
+	"sue.com/application-profiler/connectionmodule"
 	"sue.com/application-profiler/steprunner"
 )
 
 var serverIP string
 var serverPort uint32
 var username string
-var password string       // could be redundant
 var privateKeyPath string //ssh key path
 var privateKeyPhrase string
 var timeout int
@@ -33,10 +26,10 @@ var connectCmd = &cobra.Command{
 
 Alternatively you can use --ip/-ip, --port/-port, --user/-u to connect.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		err := runConnect()
-		if err != nil {
-			log.Fatalf("Error running connect command: %s", err)
-		}
+		sudoClient := connectionmodule.Connect(username, serverIP, passwordFlag, privateKeyPath, privateKeyPhrase)
+		steprunner.ParseSteps(sudoClient)
+
+		defer connectionmodule.CloseConnection(sudoClient.Client)
 	},
 }
 
@@ -84,78 +77,4 @@ func parseConfig() {
 	viper.SetDefault("server.keyPhrase", "")
 	//name of environment variable containing password for VM
 	viper.SetDefault("env.password", "VM-password")
-}
-
-func runConnect() error {
-	var err error
-
-	authMethod, err := getAuthMethod()
-	if err != nil {
-		log.Fatalf("error getting authentication method: %s", err)
-	}
-
-	//client
-	var sudoClient commands.ISudoClient = &commands.SudoClient{}
-	client, err := goph.New(username, serverIP, authMethod)
-	if err != nil {
-		log.Fatalf("authentication method failed: %s", err)
-	}
-	sudoClient.SetClient(client)
-	sudoClient.SetPassword(os.Getenv(viper.GetString("env.password")))
-	log.Info("connected successfully")
-
-	defer sudoClient.CloseClient()
-
-	steprunner.ParseSteps(sudoClient)
-
-	return nil
-}
-
-func getAuthMethod() (goph.Auth, error) {
-	// auth, err := goph.UseAgent()
-	// if err == nil {
-	// 	return auth, nil
-	// }
-
-	if !passwordFlag {
-		expandedKeyPath := getKeyPath()
-
-		//ssh key
-		if expandedKeyPath != "" {
-			auth, err := goph.Key(expandedKeyPath, privateKeyPhrase)
-			if err == nil {
-				return auth, nil
-			}
-		}
-	}
-
-	password = os.Getenv(viper.GetString("env.password"))
-	if password != "" {
-		return goph.Password(password), nil
-	}
-
-	return nil, fmt.Errorf("no authentication method found")
-}
-
-func getKeyPath() string {
-	// split path
-	if privateKeyPath[0] == '~' {
-		homeDir, err := os.UserHomeDir()
-		if err != nil {
-			log.Errorf("failed to get home directory: %v\n", err)
-			privateKeyPath = "" //clear so no other attempts
-		} else {
-			privateKeyPath = filepath.Join(homeDir, privateKeyPath[2:]) //turn ~ to home dir
-		}
-	} else {
-		privateKeyPath = os.ExpandEnv(privateKeyPath)
-	}
-
-	//expand env
-	expandedKeyPath, err := filepath.Abs(privateKeyPath)
-	if err != nil {
-		log.Errorf("failed to get absolute path: %v\n", err)
-		expandedKeyPath = "" //clear so no other attempts
-	}
-	return expandedKeyPath
 }

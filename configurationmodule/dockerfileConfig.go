@@ -1,4 +1,4 @@
-package configuration
+package configurationmodule
 
 import "sue.com/application-profiler/utils"
 
@@ -8,7 +8,7 @@ type DockerfileTemplate struct {
 
 func LoadDockerfileTemplate(language string) (DockerfileTemplate, error) {
 	var dockerfile DockerfileTemplate
-	utils.ParseYamlFromFile("configuration/dockerfile/"+language+".dockerfile.yaml", &dockerfile)
+	utils.ParseYamlFromFile("config/dockerfile/"+language+".dockerfile.yaml", &dockerfile)
 
 	return dockerfile, nil
 }

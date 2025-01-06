@@ -1,16 +1,16 @@
-package commands
+package connectionmodule
 
 import (
 	"github.com/pkg/sftp"
 )
 
-func CreateRootSftpClient(client ISudoClient) (*sftp.Client, error) {
-	err := client.GrantPasswordlessSudo(client.GetClientUser())
+func CreateRootSftpClient(client *SudoClient) (*sftp.Client, error) {
+	err := client.GrantPasswordlessSudo(client.User())
 	if err != nil {
 		return nil, err
 	}
 
-	session, err := client.GetNewSession()
+	session, err := client.NewSession()
 	if err != nil {
 		return nil, err
 	}

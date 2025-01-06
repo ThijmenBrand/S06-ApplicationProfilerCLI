@@ -1,36 +1,35 @@
-package portscan
+package builtin
 
 import (
 	"fmt"
 
-	"github.com/go-viper/mapstructure/v2"
-	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/commands/commandbuilder"
-	"sue.com/application-profiler/configuration"
+	"sue.com/application-profiler/commandbuilder"
+	"sue.com/application-profiler/configurationmodule"
+	"sue.com/application-profiler/connectionmodule"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	"sue.com/application-profiler/utils"
 )
 
-type PidStepFormat struct {
+type pidStepFormat struct {
 	Language string `yaml:"language"`
 }
 
-type PidOutput struct {
+type pidOutput struct {
 	Pid string
 }
 
-func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	pidArgs := &PidStepFormat{}
-	err := mapstructure.Decode(args, pidArgs)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func ExecuteGetPidCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, pidArgs, ok := utils.ParseStepArguments[pidStepFormat](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
-	languageConfig, err := configuration.GetLanguageConfig(pidArgs.Language)
+	languageConfig, err := configurationmodule.GetLanguageConfig(pidArgs.Language)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", pidArgs.Language)
 	}
 
-	command, err := BuildScanCommand(languageConfig)
+	command := BuildScanCommand(languageConfig)
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
@@ -38,13 +37,13 @@ func ExecuteGetPidCommand(args map[string]interface{}, sudoClient commands.ISudo
 
 	return &ct.CommandOutput{
 		RawOutput: output,
-		OutputObject: &PidOutput{
+		OutputObject: &pidOutput{
 			Pid: output,
 		},
 	}, nil
 }
 
-func BuildScanCommand(langConf configuration.LanguageConfig) (string, error) {
+func BuildScanCommand(langConf configurationmodule.LanguageConfig) string {
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("ps axo pid,command")
 	commandBuilder.AddPipe()
@@ -53,5 +52,5 @@ func BuildScanCommand(langConf configuration.LanguageConfig) (string, error) {
 	commandBuilder.AddParameter("grep -v grep")
 	commandBuilder.AddPipe()
 	commandBuilder.AddParameter("awk '{print $1}'")
-	return commandBuilder.Build(), nil
+	return commandBuilder.Build()
 }

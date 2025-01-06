@@ -1,32 +1,27 @@
-package get_parent
+package builtin
 
 import (
 	"path/filepath"
 	"strings"
 
-	"github.com/go-viper/mapstructure/v2"
-	"sue.com/application-profiler/commands"
+	"sue.com/application-profiler/connectionmodule"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 	"sue.com/application-profiler/utils"
 )
 
-type GetParentStepFormat struct {
+type getParentStepFormat struct {
 	PathsInput string
 	Row        int
 }
 
-type GetParentOutput struct {
+type getParentOutput struct {
 	ParentPath string
 }
 
-func ExecuteGetPathParent(args map[string]interface{}, client commands.ISudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	// Client is 'nil-ed' since is not used.
-	_ = client
-
-	getParentStepArgs := &GetParentStepFormat{}
-	err := mapstructure.Decode(args, getParentStepArgs)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func ExecuteGetPathParent(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, getParentStepArgs, ok := utils.ParseStepArguments[getParentStepFormat](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
 	paths := strings.Split(getParentStepArgs.PathsInput, "\n")
@@ -42,7 +37,7 @@ func ExecuteGetPathParent(args map[string]interface{}, client commands.ISudoClie
 
 	return &ct.CommandOutput{
 		RawOutput: output,
-		OutputObject: &GetParentOutput{
+		OutputObject: &getParentOutput{
 			ParentPath: output,
 		},
 	}, nil
