@@ -17,23 +17,27 @@ import (
 )
 
 func ParseSteps(client connectionmodule.SudoClient) {
+	// load the preconfigured steps configurtion
 	var stepFile steps.StepFile
 	utils.ParseYamlFromFile("config/steps/linux.yml", &stepFile)
 
-	var stepOutput []*steps.StepOutput
-
+	// load the user defined configuration
 	var config map[string]interface{}
 	utils.ParseYamlFromFile("config.yaml", &config)
 
+	var stepOutput []*steps.StepOutput
+
+	// declare the spinner for display
 	sp := spinner.New(spinner.CharSets[11], 100*time.Millisecond)
 	sp.Color("fgHiCyan")
+
 	for _, step := range stepFile.Steps {
-		// add name to the spinner to the current step
+		// display the current step's name to the spinner
 		fmt.Printf("\r                                                                \r")
 		sp.Suffix = " Running '" + step.Name + "'"
 		sp.Start()
 
-		// substitutes the variables with {{ }} with their values.
+		// substitutes the variables with {{ }} with their values
 		err := utils.SubstituteStepVariables[steps.BaseStepDefinition](&step, config)
 		if err != nil {
 			sp.Stop()
@@ -41,7 +45,7 @@ func ParseSteps(client connectionmodule.SudoClient) {
 			break
 		}
 
-		// Checks for the 'conditional' field.
+		// Checks for the 'conditional' field defined in the preconfigured steps
 		conditionPass, err := checkStepCondition(step.Condition)
 		if err != nil {
 			sp.Stop()
@@ -65,6 +69,8 @@ func ParseSteps(client connectionmodule.SudoClient) {
 		// append output of the step to the list
 		stepOutput = append(stepOutput, output)
 	}
+
+	// stop spinner once all steps are finished
 	sp.Stop()
 	color.Green("[✓] finished running steps")
 
@@ -72,12 +78,14 @@ func ParseSteps(client connectionmodule.SudoClient) {
 }
 
 func RunStep(step *steps.BaseStepDefinition, client connectionmodule.SudoClient, config map[string]interface{}) (*steps.StepOutput, error) {
+	// run through the builtin commands defined within that step
 	for stepType, stepContent := range step.Step {
-		vars, ok := stepContent.(map[string]interface{})
+		vars, ok := stepContent.(map[string]interface{}) // get the defined variables for the builtin commands
 		if !ok {
 			vars = nil
 		}
 
+		// run the builtin command
 		output, err := steps.RunBuiltinCommand(step.Name, stepType, vars, config, client)
 		if err != nil && step.FailOnError {
 			log.Fatal(err)
@@ -88,6 +96,7 @@ func RunStep(step *steps.BaseStepDefinition, client connectionmodule.SudoClient,
 
 		appendToConfig(config, "output."+stepType, output.Output.OutputObject)
 
+		// use default output if no Output is defined and expected in the step config
 		if step.Output != "" {
 			config[step.Output] = output.Output.RawOutput
 		}
@@ -118,6 +127,7 @@ func checkStepCondition(checkStepCondition string) (bool, error) {
 	return true, nil
 }
 
+// template stepOutput for when a step is skipeed.
 func getSkippedStepOutput(parsedStep *steps.BaseStepDefinition) *steps.StepOutput {
 	return &steps.StepOutput{
 		StepName:   parsedStep.Name,
@@ -127,6 +137,7 @@ func getSkippedStepOutput(parsedStep *steps.BaseStepDefinition) *steps.StepOutpu
 	}
 }
 
+// TODO: Explaine this function
 func appendToConfig(config map[string]interface{}, key string, value interface{}) {
 	if strings.Contains(key, ".") {
 		keys := strings.Split(key, ".")

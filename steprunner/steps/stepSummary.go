@@ -9,11 +9,13 @@ import (
 	log "github.com/sirupsen/logrus"
 )
 
-func BuildSummary(output []*StepOutput) error {
+// build and display the output summary of the program after running
+func BuildSummary(output []*StepOutput) {
 	isDebug := (log.GetLevel() == log.DebugLevel)
 	fmt.Printf("\n")
 	fmt.Println("[ Step Output & Summary ]")
 
+	// declare the table to be displayed and their columns
 	var tbl table.Table
 	if !isDebug {
 		tbl = table.New("Step", "Name", "Output", "Status")
@@ -23,6 +25,7 @@ func BuildSummary(output []*StepOutput) error {
 	headerFmt := color.New(color.FgHiCyan, color.Underline).SprintfFunc()
 	tbl.WithHeaderFormatter(headerFmt)
 
+	// declare the rows for the table
 	for index, step := range output {
 		if !isDebug {
 			tbl.AddRow(index+1, step.StepName, strings.TrimSpace(step.Output.RawOutput), formatByStatus(step.Output.FailureMessage, step.StepStatus, true))
@@ -31,11 +34,10 @@ func BuildSummary(output []*StepOutput) error {
 		}
 	}
 
-	tbl.Print()
-
-	return nil
+	tbl.Print() // print table
 }
 
+// format the summary message icon and color based on status
 func formatByStatus(text string, status RunStatus, addIcon bool) string {
 	icon := ""
 	switch status {
