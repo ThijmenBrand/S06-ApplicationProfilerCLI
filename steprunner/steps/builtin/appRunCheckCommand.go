@@ -1,34 +1,36 @@
-package checkPid
+package builtin
 
 import (
 	"fmt"
 	"strings"
 
-	"github.com/go-viper/mapstructure/v2"
-	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/commands/commandbuilder"
+	"sue.com/application-profiler/commandbuilder"
+	"sue.com/application-profiler/connectionmodule"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	"sue.com/application-profiler/utils"
 )
 
 type runCheckStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-type RunCheckOutput struct {
+type runCheckOutput struct {
 	Pid string
 }
 
-func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	runCheckArgs := &runCheckStepFormat{}
-	err := mapstructure.Decode(args, runCheckArgs)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, runCheckargs, ok := utils.ParseStepArguments[runCheckStepFormat](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
-	command := BuildCatCommand(runCheckArgs.StartupCommand)
+	command := buildRunCheckCommand(runCheckargs.StartupCommand)
 	process, err := sudoClient.RunCommand(command)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
+	}
+	if process == "" {
+		return ct.GetEmptyCommandOutput(), fmt.Errorf("process not found")
 	}
 
 	output, err := getPid(process)
@@ -38,13 +40,13 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient commands.Sud
 
 	return &ct.CommandOutput{
 		RawOutput: output,
-		OutputObject: &RunCheckOutput{
+		OutputObject: &runCheckOutput{
 			Pid: output,
 		},
 	}, nil
 }
 
-func BuildCatCommand(startupCommand string) string {
+func buildRunCheckCommand(startupCommand string) string {
 	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("pgrep -af ")

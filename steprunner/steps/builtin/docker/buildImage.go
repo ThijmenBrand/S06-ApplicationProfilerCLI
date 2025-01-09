@@ -3,11 +3,10 @@ package docker
 import (
 	"fmt"
 
-	"github.com/mitchellh/mapstructure"
 	log "github.com/sirupsen/logrus"
-	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/configuration"
-	"sue.com/application-profiler/steprunner/steps/docker/layers"
+	"sue.com/application-profiler/configurationmodule"
+	"sue.com/application-profiler/connectionmodule"
+	"sue.com/application-profiler/steprunner/steps/builtin/docker/layers"
 	"sue.com/application-profiler/utils"
 
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
@@ -19,18 +18,17 @@ type constructDockerfileParams struct {
 	Config   map[string]interface{}
 }
 
-type DetermineLanguageOutput struct {
+type determineLanguageOutput struct {
 	NumLayers int
 }
 
-func BuildDockerfileCommand(args map[string]interface{}, sudoClient commands.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	parameters := &constructDockerfileParams{}
-	err := mapstructure.Decode(args, parameters)
-	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
+	cmdOutput, parameters, ok := utils.ParseStepArguments[constructDockerfileParams](args)
+	if !ok {
+		return cmdOutput, nil
 	}
 
-	imageConfig, err := configuration.LoadDockerfileTemplate(parameters.Language)
+	imageConfig, err := configurationmodule.LoadDockerfileTemplate(parameters.Language)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not load dockerfile template for %s", parameters.Language)
 	}
@@ -77,7 +75,7 @@ func BuildDockerfileCommand(args map[string]interface{}, sudoClient commands.Sud
 
 	return &ct.CommandOutput{
 		RawOutput: fmt.Sprint(layerCount) + " from " + fmt.Sprint(len(imageConfig.Layers)) + " layers built",
-		OutputObject: &DetermineLanguageOutput{
+		OutputObject: &determineLanguageOutput{
 			NumLayers: layerCount,
 		},
 		FailureMessage: failureMessage,

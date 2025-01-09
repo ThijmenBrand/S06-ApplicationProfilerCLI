@@ -16,6 +16,7 @@ steps:
     builtin.steps.runcheck:
       startupCommand: "{{ application.start_command }}"
     out: PID
+    failOnError: true
 
   - name: Get user infomation
     builtin.steps.userinfo:

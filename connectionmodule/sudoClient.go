@@ -1,4 +1,4 @@
-package commands
+package connectionmodule
 
 import (
 	"fmt"

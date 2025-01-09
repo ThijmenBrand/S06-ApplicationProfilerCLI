@@ -1,4 +1,4 @@
-package configuration
+package configurationmodule
 
 import (
 	log "github.com/sirupsen/logrus"
@@ -14,7 +14,7 @@ type LanguageConfig struct {
 }
 
 func GetLanguageConfig(language string) (LanguageConfig, error) {
-	filePath := "configuration/langs/" + language + ".yml"
+	filePath := "config/langs/" + language + ".yml"
 	err := utils.FindFile(filePath)
 	if err != nil {
 		return LanguageConfig{}, err

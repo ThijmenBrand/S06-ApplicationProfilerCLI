@@ -1,0 +1,19 @@
+server:
+  ip: "192.168.64.6"
+  port: 22
+  user: "ubuntu"
+  privateKey: "~/.ssh/id_rsa"
+  password: ""
+  keyPhrase: ""
+ 
+application:
+  language: "java"
+  start_command: "java -jar server.jar"
+  app_path: "/usr/local/games/minecraft_server/Java"
+ 
+configuration:
+  temporary_path: "tmp"
+  outpath: "."
+ 
+env:
+  password: "VM_PASSWORD"

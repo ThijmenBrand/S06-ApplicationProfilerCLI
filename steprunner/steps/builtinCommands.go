@@ -3,22 +3,14 @@ package steps
 import (
 	"fmt"
 
-	base_image "sue.com/application-profiler/steprunner/steps/baseImage"
-	"sue.com/application-profiler/steprunner/steps/cat"
-	"sue.com/application-profiler/steprunner/steps/checkPid"
+	"sue.com/application-profiler/connectionmodule"
+	"sue.com/application-profiler/steprunner/steps/builtin"
+	"sue.com/application-profiler/steprunner/steps/builtin/docker"
+	"sue.com/application-profiler/steprunner/steps/builtin/extract"
 	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
-	determinelangue "sue.com/application-profiler/steprunner/steps/determineLangue"
-	"sue.com/application-profiler/steprunner/steps/docker"
-	"sue.com/application-profiler/steprunner/steps/find"
-
-	"sue.com/application-profiler/commands"
-	"sue.com/application-profiler/steprunner/steps/extract"
-	get_parent "sue.com/application-profiler/steprunner/steps/getPathParent"
-	"sue.com/application-profiler/steprunner/steps/portscan"
-	userinfo "sue.com/application-profiler/steprunner/steps/userInfo"
 )
 
-type StepFunc func(map[string]interface{}, commands.SudoClient, map[string]interface{}) (*ct.CommandOutput, error)
+type StepFunc func(map[string]interface{}, connectionmodule.SudoClient, map[string]interface{}) (*ct.CommandOutput, error)
 
 const (
 	DetermineLanguageCommand = "builtin.steps.detect_language"
@@ -29,28 +21,28 @@ const (
 	ExtractCommand           = "builtin.steps.extract"
 	UserInfoCommand          = "builtin.steps.userinfo"
 	GetUserIdCommand         = "builtin.steps.userid"
-	CheckPidCommand          = "builtin.steps.runcheck"
+	RunCheckCommand          = "builtin.steps.runcheck"
 	PortScanCommand          = "builtin.steps.portscan"
 	PidScanCommand           = "builtin.steps.pidscan"
 	ConstructDockferfile     = "builtin.steps.dockerfile"
 )
 
 var NameCommandMap = map[string]StepFunc{
-	DetermineLanguageCommand: determinelangue.DetermineLanguageCommand,
-	CatCommand:               cat.ExecuteCatCommand,
-	BaseImageCommand:         base_image.ExecuteGetBaseImageCommand,
-	FindCommand:              find.ExecuteFindCommand,
-	GetParentCommand:         get_parent.ExecuteGetPathParent,
+	DetermineLanguageCommand: builtin.DetermineLanguageCommand,
+	CatCommand:               builtin.ExecuteCatCommand,
+	BaseImageCommand:         builtin.ExecuteGetBaseImageCommand,
+	FindCommand:              builtin.ExecuteFindCommand,
+	GetParentCommand:         builtin.ExecuteGetPathParent,
 	ExtractCommand:           extract.ExecuteExtractStep,
-	UserInfoCommand:          userinfo.ExecuteGetProcessUserCommand,
-	GetUserIdCommand:         userinfo.ExecuteGetUserIdCommand,
-	CheckPidCommand:          checkPid.ExecuteRunCheckCommand,
-	PidScanCommand:           portscan.ExecuteGetPidCommand,
-	PortScanCommand:          portscan.ExecuteGetPortCommand,
+	UserInfoCommand:          builtin.ExecuteGetProcessUserCommand,
+	GetUserIdCommand:         builtin.ExecuteGetUserIdCommand,
+	RunCheckCommand:          builtin.ExecuteRunCheckCommand,
+	PidScanCommand:           builtin.ExecuteGetPidCommand,
+	PortScanCommand:          builtin.ExecuteGetPortCommand,
 	ConstructDockferfile:     docker.BuildDockerfileCommand,
 }
 
-func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client commands.SudoClient) (*StepOutput, error) {
+func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client connectionmodule.SudoClient) (*StepOutput, error) {
 	stepFunc, ok := NameCommandMap[stepType]
 	if !ok {
 		return nil, fmt.Errorf("could not find step type %s", stepType)

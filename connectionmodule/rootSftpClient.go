@@ -1,4 +1,4 @@
-package commands
+package connectionmodule
 
 import (
 	"github.com/pkg/sftp"
