@@ -6,6 +6,7 @@ import (
 	"github.com/spf13/viper"
 )
 
+// sets up sudo client based on configuration and auths
 func Connect(username string, ipAddr string, usePassword bool, privateKeyPath string, privateKeyPhrase string) SudoClient {
 	authMethod, err := getAuthMethod(usePassword, privateKeyPath, privateKeyPhrase)
 	if err != nil {
@@ -24,6 +25,7 @@ func Connect(username string, ipAddr string, usePassword bool, privateKeyPath st
 	return client
 }
 
+// wrapper for client.Close()
 func CloseConnection(client *goph.Client) {
 	err := client.Close()
 	if err != nil {

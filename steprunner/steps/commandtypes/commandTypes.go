@@ -6,6 +6,7 @@ type CommandOutput struct {
 	FailureMessage string
 }
 
+// template for empty command output
 func GetEmptyCommandOutput() *CommandOutput {
 	return &CommandOutput{
 		RawOutput:      "",

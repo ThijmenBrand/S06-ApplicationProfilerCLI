@@ -1,6 +1,3 @@
-/*
-Copyright © 2024 NAME HERE <EMAIL ADDRESS>
-*/
 package cmd
 
 import (
@@ -9,6 +6,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// root commands, all other commands are branch of this one.
 var rootCmd = &cobra.Command{
 	PreRun: toggleDebug,
 	Use:    "application-profiler",
@@ -34,6 +32,7 @@ func Execute() {
 	}
 }
 
+// check & initialize debug and verbose value from the logger
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&debug, "debug", "d", false, "enable debug level logging. overrides verbose flag")
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "enable verbose logging")

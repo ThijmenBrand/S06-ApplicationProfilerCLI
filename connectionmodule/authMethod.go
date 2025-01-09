@@ -11,6 +11,7 @@ import (
 )
 
 func getAuthMethod(usePassword bool, privateKeyPath string, privateKeyPhrase string) (goph.Auth, error) {
+	// get password from the ENV
 	if usePassword {
 		password := os.Getenv(viper.GetString("env.password"))
 		if password != "" {
@@ -22,7 +23,7 @@ func getAuthMethod(usePassword bool, privateKeyPath string, privateKeyPhrase str
 
 	expandedKeyPath := getKeyPath(privateKeyPath)
 
-	//ssh key
+	// set ssh key
 	if expandedKeyPath != "" {
 		auth, err := goph.Key(expandedKeyPath, privateKeyPhrase)
 		if err == nil {

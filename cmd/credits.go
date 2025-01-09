@@ -9,6 +9,7 @@ import (
 
 var yellow = color.New(color.FgYellow).SprintFunc()
 
+// credits menu
 func GenerateCredits(cmd *cobra.Command, args []string) {
 	fmt.Println()
 	fmt.Println("-=-=-=-=-[", yellow("CREDITS"), "]-=-=-=-=-")

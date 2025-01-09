@@ -26,6 +26,7 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient connectionmo
 
 	command := buildRunCheckCommand(runCheckargs.StartupCommand)
 	process, err := sudoClient.RunCommand(command)
+	// check if the ran command provides and output and no error
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
@@ -33,6 +34,7 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient connectionmo
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("process not found")
 	}
 
+	//get Pid from the command output
 	output, err := getPid(process)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
@@ -46,6 +48,9 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient connectionmo
 	}, nil
 }
 
+// generates the run check command in bash
+// -> pgrep -af [startup command] | grep -v grep | head -n 1
+// checks for processes that is started up using the mentioned startup command
 func buildRunCheckCommand(startupCommand string) string {
 	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
 	commandBuilder := commandbuilder.GetCommandBuilder()
@@ -60,10 +65,12 @@ func buildRunCheckCommand(startupCommand string) string {
 }
 
 func getPid(commandResult string) (string, error) {
+	// fails if output is empty
 	if len(strings.TrimSpace(commandResult)) == 0 {
 		return "", fmt.Errorf("unable to find expected process, please use the startcommand to run your application and then restart the profiler")
 	}
 
+	// extract the PID section from the output
 	resultParts := strings.Fields(commandResult)
 	if len(resultParts) > 0 {
 		pid := resultParts[0]

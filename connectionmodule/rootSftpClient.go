@@ -5,6 +5,7 @@ import (
 )
 
 func CreateRootSftpClient(client *SudoClient) (*sftp.Client, error) {
+	// Create a brand new SSH connection for the SFTP
 	err := client.GrantPasswordlessSudo(client.User())
 	if err != nil {
 		return nil, err
@@ -24,11 +25,13 @@ func CreateRootSftpClient(client *SudoClient) (*sftp.Client, error) {
 		return nil, err
 	}
 
+	// Start the SFTP server on the new session
 	err = session.Start("sudo /usr/lib/openssh/sftp-server")
 	if err != nil {
 		return nil, err
 	}
 
+	// Establish and connect the SFTP client with the inputs and outputs of the new session
 	sftpClient, err := sftp.NewClientPipe(stdout, stdin)
 	if err != nil {
 		return nil, err
