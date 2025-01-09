@@ -11,6 +11,7 @@ import (
 )
 
 func getAuthMethod(usePassword bool, privateKeyPath string, privateKeyPhrase string) (goph.Auth, error) {
+	// get password from the ENV
 	if usePassword {
 		password := os.Getenv(viper.GetString("env.password"))
 		if password != "" {

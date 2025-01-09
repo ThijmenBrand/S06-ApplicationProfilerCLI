@@ -23,6 +23,7 @@ func (g *SudoClient) RunCommand(command string) (string, error) {
 		return "", fmt.Errorf("sudo password is empty, and sudo is not passwordless")
 	}
 
+	// a way to run sudo command non-interactively
 	command = fmt.Sprintf(`echo %s | sudo --prompt="" -S %s`, g.sudoPassword, command)
 
 	log.Debugf("Running command: %s", command)
