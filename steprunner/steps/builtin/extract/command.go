@@ -14,7 +14,7 @@ import (
 )
 
 type extractStepFormat struct {
-	Paths  string
+	Paths  []string
 	Output string
 }
 
@@ -39,7 +39,7 @@ func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.Sud
 		return ct.GetEmptyCommandOutput(), err
 	}
 
-	pathList := strings.Split(extractStepArgs.Paths, "\n")
+	pathList := extractStepArgs.Paths
 	log.Debug("Extracting paths: ", pathList)
 
 	skippedPaths, destPathList := startFileExtraction(sftpClient, pathList, tempDir)

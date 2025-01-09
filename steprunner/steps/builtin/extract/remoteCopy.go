@@ -60,6 +60,13 @@ func copyRemoteFile(sftpClient *sftp.Client, srcPath string, destPath string, sk
 	}
 	defer remoteFile.Close()
 
+	//remove last element from destPath, because it is the file name
+	destBasePath := destPath[:len(destPath)-len(filepath.Base(destPath))]
+	err = os.MkdirAll(destBasePath, os.ModePerm)
+	if err != nil {
+		return err
+	}
+
 	err = utils.CopyFile(remoteFile, destPath)
 	if err != nil {
 		*skippedPaths = append(*skippedPaths, destPath)

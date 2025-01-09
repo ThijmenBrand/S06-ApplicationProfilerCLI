@@ -54,9 +54,13 @@ func substituteVariablesInMapRecursive(vars map[string]interface{}, config map[s
 	return nil
 }
 
-func replaceVariable(str string, config map[string]interface{}) (string, error) {
+func replaceVariable(str string, config map[string]interface{}) (interface{}, error) {
 	re := regexp.MustCompile(`{{\s*([^{}\s]+)\s*}}`)
 	matches := re.FindAllStringSubmatch(str, -1)
+
+	if len(matches) == 0 {
+		return str, nil
+	}
 
 	for _, match := range matches {
 		if len(match) < 2 {
@@ -69,8 +73,14 @@ func replaceVariable(str string, config map[string]interface{}) (string, error) 
 			return "", fmt.Errorf("failed to replace variable in config: %v", varName)
 		}
 
-		str = strings.ReplaceAll(str, match[0], fmt.Sprintf("%v", varValue))
+		if strings.Trim(str, "\"") != strings.Trim(match[0], "\"") {
+			return strings.ReplaceAll(str, match[0], fmt.Sprintf("%v", varValue)), nil
+		} else {
+			return varValue.Interface(), nil
+
+		}
+
 	}
 
-	return str, nil
+	return nil, fmt.Errorf("unexpected error while replacing variable in config")
 }
