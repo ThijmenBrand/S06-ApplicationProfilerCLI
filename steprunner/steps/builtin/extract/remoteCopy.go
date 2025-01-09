@@ -14,17 +14,19 @@ import (
 )
 
 func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath string, skippedPaths *[]string) error {
-	files, err := sftpClient.ReadDir(srcPath)
+	// check and read the directory for contents
+	contents, err := sftpClient.ReadDir(srcPath)
 	if err != nil {
 		return err
 	}
 
-	for _, file := range files {
-		remotePath := filepath.Join(srcPath, file.Name())
-		remotePath = strings.ReplaceAll(remotePath, "\\", "/")
-		localPath := filepath.Join(destPath, file.Name())
+	for _, content := range contents {
+		remotePath := filepath.Join(srcPath, content.Name())
+		remotePath = strings.ReplaceAll(remotePath, "\\", "/") // replace windows filesystem path with linux filesystem
+		localPath := filepath.Join(destPath, content.Name())
 
-		if file.IsDir() {
+		if content.IsDir() { // if content is a directory, do a recursion
+			//create path/directory in the temp directory
 			err := os.MkdirAll(localPath, os.ModePerm)
 			if err != nil {
 				return fmt.Errorf("failed to create '%s' directory: %v", localPath, err)
@@ -38,7 +40,7 @@ func copyRemoteDirectory(sftpClient *sftp.Client, srcPath string, destPath strin
 				*skippedPaths = append(*skippedPaths, localPath)
 				continue
 			}
-		} else {
+		} else { // if content is a file, copy file instead
 			err := copyRemoteFile(sftpClient, remotePath, localPath, skippedPaths)
 			if err != nil {
 				log.WithFields(log.Fields{
@@ -60,6 +62,7 @@ func copyRemoteFile(sftpClient *sftp.Client, srcPath string, destPath string, sk
 	}
 	defer remoteFile.Close()
 
+	// copy file data to host
 	err = utils.CopyFile(remoteFile, destPath)
 	if err != nil {
 		*skippedPaths = append(*skippedPaths, destPath)

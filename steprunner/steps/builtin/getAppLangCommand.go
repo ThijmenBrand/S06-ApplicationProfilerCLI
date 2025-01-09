@@ -16,6 +16,8 @@ type determineLanguageOutput struct {
 	Language string
 }
 
+// TODO: Replace this with language check in steprunner
+// Get the substituted variable as the output (basically check if the user has defined the language or not)
 func DetermineLanguageCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	cmdOutput, parameters, ok := utils.ParseStepArguments[determineLanguageParams](args)
 	if !ok {

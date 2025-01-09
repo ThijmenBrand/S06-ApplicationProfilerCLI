@@ -31,10 +31,11 @@ func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.Sud
 		return cmdOutput, nil
 	}
 
-	combinedOutput := ""
-	firstPassed := false
-	var failedToScan []string
+	combinedOutput := ""      // declare the output in string, as slice arent support for stepFunc
+	firstPassed := false      // debouncer
+	var failedToScan []string // paths or locations where scanning fails
 	for _, location := range findStepArgs.ScanLocations {
+		// splits scan locations into seperate find commands due to issue when combined.
 		command := buildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
 		output, err := client.RunCommand(command)
 		if err != nil {
@@ -43,6 +44,7 @@ func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.Sud
 			continue
 		}
 
+		// adds new line for every other new finds except for the first line.
 		if output != "" {
 			if !firstPassed {
 				firstPassed = true
@@ -53,6 +55,7 @@ func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.Sud
 		}
 	}
 
+	// regex filtering to the output if needed
 	if findStepArgs.PostProcessFilter != "" {
 		rawOutputs := strings.Split(combinedOutput, "\n")
 		combinedOutput = ""
@@ -67,6 +70,7 @@ func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.Sud
 		}
 	}
 
+	// generate failure message is there is any locations that failed to be scanned
 	failureMessage := ""
 	if len(failedToScan) > 0 {
 		failureMessage = "failed to scan the following paths:\n - "
@@ -83,6 +87,8 @@ func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.Sud
 	}, nil
 }
 
+// builds the find command
+// -> find '[Scan Location]' [Scan Flag] '[Scan Pattern]' -prune -type [Target Types] 2>/dev/null
 func buildFindCommand(ScanLocation string, ScanFlag string, ScanPattern string, PruneFinds bool, TargetTypes []string) string {
 	builder := commandbuilder.GetCommandBuilder()
 	builder.SetCommandName("find")

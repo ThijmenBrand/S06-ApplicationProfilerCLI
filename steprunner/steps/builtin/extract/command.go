@@ -28,17 +28,20 @@ func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.Sud
 		return cmdOutput, nil
 	}
 
+	// Create SFTP client
 	sftpClient, err := connectionmodule.CreateRootSftpClient(&client)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
 	defer sftpClient.Close()
 
+	// create temporary directory for extracted data to be stored
 	tempDir, err := createTempDir(*extractStepArgs)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), err
 	}
 
+	// log paths currently being extracted
 	pathList := strings.Split(extractStepArgs.Paths, "\n")
 	log.Debug("Extracting paths: ", pathList)
 
@@ -56,15 +59,16 @@ func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.Sud
 }
 
 func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir string) ([]string, string) {
-	destPathList := ""
-	var skippedPaths []string
+	destPathList := ""        // declare an empty string for which the extracted data will be located
+	var skippedPaths []string // declare a slice for skipped paths
 	for _, path := range pathList {
 		if path == "" {
 			continue
 		}
 
-		destPath := filepath.Join(tempDir, path)
+		destPath := filepath.Join(tempDir, path) // append scanned path to temporary directory as destination path
 
+		// check if path is a directory, file, or empty/invalid
 		info, err := sftpClient.Stat(path)
 		if err != nil {
 			log.WithFields(log.Fields{
@@ -73,14 +77,13 @@ func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir str
 			}).Warnln("skipping. SFTP error.")
 			skippedPaths = append(skippedPaths, path)
 			continue
-		}
-
-		if info.IsDir() {
+		} else if info.IsDir() {
 			err = copyRemoteDirectory(sftpClient, path, destPath, &skippedPaths)
 		} else {
 			err = copyRemoteFile(sftpClient, path, destPath, &skippedPaths)
 		}
 
+		// check if copy/extraction is successful
 		if err != nil {
 			log.WithFields(log.Fields{
 				"path":  path,
@@ -90,6 +93,7 @@ func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir str
 			continue
 		}
 
+		// add to list if extraction is successful
 		destPathList += path + "\n"
 	}
 
@@ -97,15 +101,15 @@ func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir str
 }
 
 func createTempDir(arguments extractStepFormat) (string, error) {
-	basePath, err := utils.GetProgramPath()
+	basePath, err := utils.GetProgramPath() // get the path of this CLI program.
 	if err != nil {
 		return "", err
 	}
 
 	if arguments.Output != "" {
-		basePath = arguments.Output
+		basePath = arguments.Output // use argument is stated
 	} else {
-		basePath = filepath.Join(basePath, "temp")
+		basePath = filepath.Join(basePath, "temp") // otherwise create a './temp' dir beside the program
 	}
 
 	log.Debugf("Creating temp dir: %s", basePath)
@@ -134,6 +138,7 @@ func removeTempDirIfExists(tempDir string) error {
 	return nil
 }
 
+// template for skipped paths
 func constructFailureMessage(skippedPaths []string) string {
 	failureMessage := ""
 	if len(skippedPaths) > 0 {

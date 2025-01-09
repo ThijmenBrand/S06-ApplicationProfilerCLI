@@ -11,13 +11,6 @@ import (
 var debug bool
 var verbose bool
 
-// type PlainFormatter struct {
-// }
-
-// func (f *PlainFormatter) Format(entry *log.Entry) ([]byte, error) {
-// 	return []byte(fmt.Sprintf("%s\n", entry.Message)), nil
-// }
-
 func toggleDebug(cmd *cobra.Command, args []string) {
 	// make logger use ANSI Colors
 	logFormatter := &log.TextFormatter{ForceColors: true}

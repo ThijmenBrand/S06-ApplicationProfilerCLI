@@ -12,6 +12,7 @@ import (
 
 type StepFunc func(map[string]interface{}, connectionmodule.SudoClient, map[string]interface{}) (*ct.CommandOutput, error)
 
+// aet builtin commands 'paths' as const to abbreviate
 const (
 	DetermineLanguageCommand = "builtin.steps.detect_language"
 	CatCommand               = "builtin.steps.cat"
@@ -27,6 +28,7 @@ const (
 	ConstructDockferfile     = "builtin.steps.dockerfile"
 )
 
+// associate builtin commands 'paths' with their respective modules/functions
 var NameCommandMap = map[string]StepFunc{
 	DetermineLanguageCommand: builtin.DetermineLanguageCommand,
 	CatCommand:               builtin.ExecuteCatCommand,
@@ -43,24 +45,28 @@ var NameCommandMap = map[string]StepFunc{
 }
 
 func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client connectionmodule.SudoClient) (*StepOutput, error) {
+	// check and get function of the associated builtin command 'path'
 	stepFunc, ok := NameCommandMap[stepType]
 	if !ok {
 		return nil, fmt.Errorf("could not find step type %s", stepType)
 	}
 
+	// run the built-in command function
 	output, err := stepFunc(vars, client, config)
 	if err != nil {
 		return nil, err
 	}
 
+	// determine the status of this run
 	stepStatus := SuccessStatus
-	if output.RawOutput == "" {
+	if output.RawOutput == "" { // automatically fail if no output is made
 		stepStatus = FailureStatus
 		output.FailureMessage = "no output made. see logs for details."
-	} else if output.FailureMessage != "" {
+	} else if output.FailureMessage != "" { // warn if FailureMessage is not empty
 		stepStatus = SomeFailureStatus
 	}
 
+	//return the formatted StepOutput
 	return &StepOutput{
 		StepName:   stepName,
 		StepType:   stepType,

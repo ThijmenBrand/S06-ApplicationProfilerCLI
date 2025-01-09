@@ -127,7 +127,7 @@ func checkStepCondition(checkStepCondition string) (bool, error) {
 	return true, nil
 }
 
-// template stepOutput for when a step is skipeed.
+// template stepOutput for when a step is skipped due to not passing conditional.
 func getSkippedStepOutput(parsedStep *steps.BaseStepDefinition) *steps.StepOutput {
 	return &steps.StepOutput{
 		StepName:   parsedStep.Name,
@@ -137,7 +137,8 @@ func getSkippedStepOutput(parsedStep *steps.BaseStepDefinition) *steps.StepOutpu
 	}
 }
 
-// TODO: Explaine this function
+// appends and format the builtin commands in the step config into a map
+// e.g. builtin.steps.test -> builtin[steps[test]]
 func appendToConfig(config map[string]interface{}, key string, value interface{}) {
 	if strings.Contains(key, ".") {
 		keys := strings.Split(key, ".")
@@ -147,11 +148,14 @@ func appendToConfig(config map[string]interface{}, key string, value interface{}
 			}
 			config = config[keys[i]].(map[string]interface{})
 		}
+
+		// set the value into the deepest child (i.e last key from the split)
 		key = keys[len(keys)-1]
 		config[key] = structs.Map(value)
 
 		return
 	}
 
+	// fallback if does not contain dots.
 	config[key] = structs.Map(value)
 }

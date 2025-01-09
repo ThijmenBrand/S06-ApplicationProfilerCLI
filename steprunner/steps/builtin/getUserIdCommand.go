@@ -35,6 +35,8 @@ func ExecuteGetUserIdCommand(args map[string]interface{}, sudoClient connectionm
 	}, nil
 }
 
+// build user id search command
+// -> id -u [username]
 func buildUserIdCommand(username string) string {
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("id")
