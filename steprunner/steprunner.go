@@ -1,6 +1,7 @@
 package steprunner
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
@@ -28,7 +29,8 @@ func ParseSteps(client connectionmodule.SudoClient) {
 	sp.Color("fgHiCyan")
 	for _, step := range stepFile.Steps {
 		// add name to the spinner to the current step
-		sp.Suffix = " Running '" + step.Name + "'\r"
+		fmt.Printf("\r                                                                \r")
+		sp.Suffix = " Running '" + step.Name + "'"
 		sp.Start()
 
 		// substitutes the variables with {{ }} with their values.
