@@ -23,7 +23,7 @@ func getAuthMethod(usePassword bool, privateKeyPath string, privateKeyPhrase str
 
 	expandedKeyPath := getKeyPath(privateKeyPath)
 
-	//ssh key
+	// set ssh key
 	if expandedKeyPath != "" {
 		auth, err := goph.Key(expandedKeyPath, privateKeyPhrase)
 		if err == nil {
