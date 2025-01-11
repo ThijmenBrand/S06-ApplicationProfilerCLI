@@ -62,6 +62,8 @@ func replaceVariable(str string, config map[string]interface{}) (interface{}, er
 		return str, nil
 	}
 
+	var returnValue interface{} = str
+
 	for _, match := range matches {
 		if len(match) < 2 {
 			continue
@@ -74,13 +76,12 @@ func replaceVariable(str string, config map[string]interface{}) (interface{}, er
 		}
 
 		if strings.Trim(str, "\"") != strings.Trim(match[0], "\"") {
-			return strings.ReplaceAll(str, match[0], fmt.Sprintf("%v", varValue)), nil
+			returnValue = strings.ReplaceAll(returnValue.(string), match[0], fmt.Sprintf("%v", varValue))
 		} else {
-			return varValue.Interface(), nil
+			returnValue = varValue.Interface()
 
 		}
-
 	}
 
-	return nil, fmt.Errorf("unexpected error while replacing variable in config")
+	return returnValue, nil
 }
