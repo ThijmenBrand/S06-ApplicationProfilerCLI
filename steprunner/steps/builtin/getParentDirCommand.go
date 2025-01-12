@@ -18,12 +18,14 @@ type getParentOutput struct {
 	ParentPath string
 }
 
+// get the parent from a given path
 func ExecuteGetPathParent(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
 	cmdOutput, getParentStepArgs, ok := utils.ParseStepArguments[getParentStepFormat](args)
 	if !ok {
 		return cmdOutput, nil
 	}
 
+	// split a list of paths into individual paths
 	paths := strings.Split(getParentStepArgs.PathsInput, "\n")
 	output := ""
 	for index, path := range paths {

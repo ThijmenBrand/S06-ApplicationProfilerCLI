@@ -28,11 +28,13 @@ func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmo
 		return cmdOutput, nil
 	}
 
+	// load the docker file template
 	imageConfig, err := configurationmodule.LoadDockerfileTemplate(parameters.Language)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not load dockerfile template for %s", parameters.Language)
 	}
 
+	// delete existing Dockerfile to be overwitten
 	utils.DeleteFile(parameters.Output + "/Dockerfile")
 
 	// Build the dockerfile
@@ -40,12 +42,14 @@ func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmo
 	for _, layerConfig := range imageConfig.Layers {
 		for name, args := range layerConfig {
 
+			// check if said layer function is defined in the layer config
 			layerFunc, ok := layers.Layers[name]
 			if !ok {
 				log.Errorf("layer %s not found", name)
 				continue
 			}
 
+			// subtitute string in the layer config as defined in the user config
 			err := utils.SubstituteStepVariables(&args, config)
 			if err != nil {
 				log.Errorf("error building layer %s: %s", name, err)
@@ -54,17 +58,20 @@ func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmo
 
 			log.Debugf("Building layer %s", name)
 
+			// Run said layer function
 			layer, err := layerFunc(&args, config)
 			if err != nil {
 				log.Errorf("error building layer %s: %s", name, err)
 				continue
 			}
 
+			// Write built layer into the Dockerfile file
 			utils.WriteToFile(parameters.Output+"/Dockerfile", layer.Layer)
 			layerCount++
 		}
 	}
 
+	// construct the failure message if any warn or fails occured
 	failureMessage := ""
 	if layerCount == 0 {
 		failureMessage = "No layers built"

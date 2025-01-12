@@ -35,6 +35,8 @@ func ExecuteCatCommand(args map[string]interface{}, sudoClient connectionmodule.
 	}, nil
 }
 
+// build cat command
+// -> cat [filename]
 func buildCatCommand(file string) string {
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("cat")

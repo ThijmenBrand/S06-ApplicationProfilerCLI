@@ -24,6 +24,7 @@ func ExecuteGetPidCommand(args map[string]interface{}, sudoClient connectionmodu
 		return cmdOutput, nil
 	}
 
+	// get the preconfigured language config. fails if not supported/available
 	languageConfig, err := configurationmodule.GetLanguageConfig(pidArgs.Language)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", pidArgs.Language)
@@ -43,6 +44,8 @@ func ExecuteGetPidCommand(args map[string]interface{}, sudoClient connectionmodu
 	}, nil
 }
 
+// build the pid scanner command
+// -> ps axo pid,command | grep -i -E '[Artifact Type]' | grep -v grep | awk '{print $1}'
 func BuildScanCommand(langConf configurationmodule.LanguageConfig) string {
 	commandBuilder := commandbuilder.GetCommandBuilder()
 	commandBuilder.SetCommand("ps axo pid,command")

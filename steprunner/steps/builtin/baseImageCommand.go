@@ -26,6 +26,7 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient connecti
 		return cmdOutput, nil
 	}
 
+	// get the preconfigured language config. fails if not supported/available
 	languageConfig, err := configurationmodule.GetLanguageConfig(baseImageArgs.Language)
 	if err != nil {
 		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
@@ -41,6 +42,7 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient connecti
 		return ct.GetEmptyCommandOutput(), err
 	}
 
+	// regex out the version number needed for the base image
 	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
 	version = strings.Split(version, ".")[0]
 	if err != nil {
@@ -56,6 +58,8 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient connecti
 	}, nil
 }
 
+// get the version for the expected base image
+// e.g. -> java --version
 func buildLanguageCommand(langConf configurationmodule.LanguageConfig) (string, error) {
 	builder := commandbuilder.GetCommandBuilder()
 	builder.SetCommandName(langConf.Language + " base image")

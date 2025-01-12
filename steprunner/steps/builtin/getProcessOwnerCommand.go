@@ -32,6 +32,8 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient connec
 	return &ct.CommandOutput{RawOutput: user, OutputObject: &userInfoOutput{Username: user}}, nil
 }
 
+// build the process owner command
+// -> ps axo user:20,commmand } grep -i -E '[Statrup Command]' | grep -v grep | awk '{print $1}'
 func BuildUserProcessCommand(startupCommand string) string {
 	escapedPartialMatch := strings.ReplaceAll(startupCommand, " ", ".*")
 	commandBuilder := commandbuilder.GetCommandBuilder()

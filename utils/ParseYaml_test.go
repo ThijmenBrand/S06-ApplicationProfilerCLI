@@ -1,3 +1,5 @@
+// unit test for the ParseYamle utils.
+
 package utils_test
 
 import (
@@ -22,6 +24,7 @@ type testTodoStruct struct {
 	Actions  []actionTestStruct     `yaml:"actions"`
 }
 
+// dummy type to hold all of the other dummy data
 type dummies struct {
 	YamlData            []byte
 	YamlFileLocation    string
@@ -29,7 +32,9 @@ type dummies struct {
 	ParsedYamlMapString map[string]interface{}
 }
 
+// Create the dummy data required for the test
 func getDummies() *dummies {
+	// dummy Map
 	rawStruct := testTodoStruct{
 		ListName: "Test Todo",
 		MetaData: map[string]any{
@@ -58,9 +63,9 @@ func getDummies() *dummies {
 		},
 	}
 
+	// Create a dummy yaml file
 	yamlData, err := yaml.Marshal(rawStruct)
 	checkErr(err)
-
 	const fileloc string = "./temp_test.yaml"
 	file, err := os.Create(fileloc)
 	checkErr(err)
@@ -68,10 +73,12 @@ func getDummies() *dummies {
 	_, err = file.Write(yamlData)
 	checkErr(err)
 
+	// Create a dummy parsed yaml
 	var parsedYaml testTodoStruct
 	err = yaml.Unmarshal(yamlData, &parsedYaml)
 	checkErr(err)
 
+	// Create a dummy map-ified yaml
 	var parsedYamlMapString map[string]interface{}
 	err = yaml.Unmarshal(yamlData, &parsedYamlMapString)
 	checkErr(err)
@@ -84,11 +91,13 @@ func getDummies() *dummies {
 	}
 }
 
+// removes dummy file
 func (d *dummies) clearFile() {
 	err := os.Remove(d.YamlFileLocation)
 	checkErr(err)
 }
 
+// Test directly from the dummy file
 func TestParseYamlFromFile(t *testing.T) {
 	assert := assert.New(t)
 
@@ -104,6 +113,7 @@ func TestParseYamlFromFile(t *testing.T) {
 	assert.Equal(d.ParsedYamlMapString, actualMapString, "Parsing YAML to map[string]interface{} should match")
 }
 
+// Test from the given dummy path.
 func TestGetValueFromPath(t *testing.T) {
 	assert := assert.New(t)
 
@@ -123,6 +133,7 @@ func TestGetValueFromPath(t *testing.T) {
 	assert.Equal(d.ParsedYaml.MetaData["count"], actualMetadataCount.Interface().(int))
 }
 
+// wrapper for err != nil
 func checkErr(err error) {
 	if err != nil {
 		panic(err)
