@@ -17,7 +17,7 @@ func RunRegex(input string, pattern string) (string, error) {
 func CheckRegexMatch(input string, pattern string) (bool, error) {
 	match, err := regexp.MatchString(pattern, input)
 	if err != nil {
-		return false, fmt.Errorf("faulty Regex: " + err.Error())
+		return false, fmt.Errorf("faulty Regex: %s", err.Error())
 	}
 	if match {
 		return true, nil

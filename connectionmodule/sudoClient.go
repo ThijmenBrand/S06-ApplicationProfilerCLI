@@ -2,7 +2,6 @@ package connectionmodule
 
 import (
 	"fmt"
-	"strings"
 
 	log "github.com/sirupsen/logrus"
 
@@ -29,13 +28,11 @@ func (g *SudoClient) RunCommand(command string) (string, error) {
 	log.Debugf("Running command: %s", command)
 
 	output, err := g.Run(command)
-	trimmedOutput := strings.Replace(string(output), "\n", "", -1)
-
 	if err != nil {
 		return "", err
 	}
 
-	return trimmedOutput, nil
+	return string(output), nil
 }
 
 func (client *SudoClient) GrantPasswordlessSudo(username string) error {

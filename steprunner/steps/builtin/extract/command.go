@@ -9,7 +9,7 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/connectionmodule"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 	"sue.com/application-profiler/utils"
 )
 
@@ -22,8 +22,8 @@ type extractOutput struct {
 	DestinationPathList string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, extractStepArgs, ok := utils.ParseStepArguments[extractStepFormat](args)
+func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, extractStepArgs, ok := step_utils.ParseStepArguments[extractStepFormat](args)
 	if !ok {
 		return cmdOutput, nil
 	}
@@ -31,14 +31,14 @@ func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.Sud
 	// Create SFTP client
 	sftpClient, err := connectionmodule.CreateRootSftpClient(&client)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 	defer sftpClient.Close()
 
 	// create temporary directory for extracted data to be stored
 	tempDir, err := createTempDir(*extractStepArgs)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 
 	// log paths currently being extracted
@@ -49,13 +49,9 @@ func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.Sud
 
 	failureMessage := constructFailureMessage(skippedPaths)
 
-	return &ct.CommandOutput{
-		RawOutput: destPathList,
-		OutputObject: &extractOutput{
-			DestinationPathList: destPathList,
-		},
-		FailureMessage: failureMessage,
-	}, err
+	return step_utils.CreateCommandOutput(destPathList, &extractOutput{
+		DestinationPathList: destPathList,
+	}, failureMessage), nil
 }
 
 func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir string) ([]string, string) {

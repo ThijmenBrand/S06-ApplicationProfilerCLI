@@ -10,20 +10,20 @@ import (
 	"github.com/fatih/structs"
 	log "github.com/sirupsen/logrus"
 
+	"sue.com/application-profiler/configurationmodule"
 	"sue.com/application-profiler/connectionmodule"
 	"sue.com/application-profiler/steprunner/steps"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 	"sue.com/application-profiler/utils"
 )
 
-func ParseSteps(client connectionmodule.SudoClient) {
-	// load the preconfigured steps configurtion
-	var stepFile steps.StepFile
-	utils.ParseYamlFromFile("config/steps/linux.yml", &stepFile)
+func ParseSteps(client connectionmodule.SudoClient, configPath string) {
+	// load the userdefined configuration file
+	config := configurationmodule.ParseConfiguration[map[string]interface{}](configPath)
 
-	// load the user defined configuration
-	var config map[string]interface{}
-	utils.ParseYamlFromFile("config.yaml", &config)
+	// load the preconfigured steps configurtion
+	stepFilePath := DetermineStepFile(config["application"].(map[string]interface{})["type"].(string))
+	stepFile := configurationmodule.ParseConfiguration[steps.StepFile](stepFilePath)
 
 	var stepOutput []*steps.StepOutput
 
@@ -98,7 +98,7 @@ func RunStep(step *steps.BaseStepDefinition, client connectionmodule.SudoClient,
 
 		// use default output if no Output is defined and expected in the step config
 		if step.Output != "" {
-			config[step.Output] = output.Output.RawOutput
+			config[step.Output] = output.Output.OutputObject
 		}
 
 		return output, nil
@@ -133,13 +133,13 @@ func getSkippedStepOutput(parsedStep *steps.BaseStepDefinition) *steps.StepOutpu
 		StepName:   parsedStep.Name,
 		StepType:   "-",
 		StepStatus: steps.SomeFailureStatus,
-		Output:     ct.CommandOutput{FailureMessage: "step skipped. conditional not passing."},
+		Output:     step_utils.CommandOutput{FailureMessage: "step skipped. conditional not passing."},
 	}
 }
 
 // appends and format the builtin commands in the step config into a map
 // e.g. builtin.steps.test -> builtin[steps[test]]
-func appendToConfig(config map[string]interface{}, key string, value interface{}) {
+func appendToConfig(config map[string]interface{}, key string, value any) {
 	if strings.Contains(key, ".") {
 		keys := strings.Split(key, ".")
 		for i := 0; i < len(keys)-1; i++ {
@@ -151,7 +151,7 @@ func appendToConfig(config map[string]interface{}, key string, value interface{}
 
 		// set the value into the deepest child (i.e last key from the split)
 		key = keys[len(keys)-1]
-		config[key] = structs.Map(value)
+		config[key] = value
 
 		return
 	}

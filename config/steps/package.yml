@@ -1,0 +1,10 @@
+---
+os: ubnutu
+
+steps:
+  - name: "get os release"
+    builtin.steps.os_version:
+
+  - name: "Get package configuration"
+    builtin.steps.cat:
+      file: "/var/lib/dpkg/info/{{ application.name }}.conffiles"

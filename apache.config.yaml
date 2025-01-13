@@ -1,0 +1,19 @@
+server:
+  ip: "192.168.64.6"
+  port: 22
+  user: "ubuntu"
+  privateKey: "~/.ssh/id_rsa"
+  password: ""
+  keyPhrase: ""
+  timeout: 30
+
+application:
+  type: "package"
+  name: "apache2"
+
+configuration:
+  temporary_path: "tmp"
+  outpath: "."
+
+env:
+  password: "VM_PASSWORD"

@@ -7,7 +7,7 @@ import (
 	"sue.com/application-profiler/commandbuilder"
 	"sue.com/application-profiler/configurationmodule"
 	"sue.com/application-profiler/connectionmodule"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 	"sue.com/application-profiler/utils"
 )
 
@@ -20,8 +20,8 @@ type baseImageOutput struct {
 	DockerImage string
 }
 
-func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, baseImageArgs, ok := utils.ParseStepArguments[baseImageParams](args)
+func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, baseImageArgs, ok := step_utils.ParseStepArguments[baseImageParams](args)
 	if !ok {
 		return cmdOutput, nil
 	}
@@ -29,33 +29,30 @@ func ExecuteGetBaseImageCommand(args map[string]interface{}, sudoClient connecti
 	// get the preconfigured language config. fails if not supported/available
 	languageConfig, err := configurationmodule.GetLanguageConfig(baseImageArgs.Language)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
+		return step_utils.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", baseImageArgs.Language)
 	}
 
 	command, err := buildLanguageCommand(languageConfig)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 
 	// regex out the version number needed for the base image
 	version, err := utils.RunRegex(output, languageConfig.VersionRegex)
 	version = strings.Split(version, ".")[0]
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not find version in output")
+		return step_utils.GetEmptyCommandOutput(), fmt.Errorf("could not find version in output")
 	}
 
-	return &ct.CommandOutput{
-		RawOutput: version,
-		OutputObject: &baseImageOutput{
-			Version:     version,
-			DockerImage: languageConfig.BaseImageProvider,
-		},
-	}, nil
+	return step_utils.CreateCommandOutput(output, &baseImageOutput{
+		Version:     version,
+		DockerImage: languageConfig.BaseImageProvider,
+	}, ""), nil
 }
 
 // get the version for the expected base image

@@ -5,20 +5,15 @@ import (
 
 	"sue.com/application-profiler/commandbuilder"
 	"sue.com/application-profiler/connectionmodule"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
-	"sue.com/application-profiler/utils"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 )
 
 type userInfoStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-type userInfoOutput struct {
-	Username string
-}
-
-func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, userInfoArgs, ok := utils.ParseStepArguments[userInfoStepFormat](args)
+func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, userInfoArgs, ok := step_utils.ParseStepArguments[userInfoStepFormat](args)
 	if !ok {
 		return cmdOutput, nil
 	}
@@ -26,10 +21,10 @@ func ExecuteGetProcessUserCommand(args map[string]interface{}, sudoClient connec
 	command := BuildUserProcessCommand(userInfoArgs.StartupCommand)
 	user, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return &ct.CommandOutput{}, err
+		return &step_utils.CommandOutput{}, err
 	}
 
-	return &ct.CommandOutput{RawOutput: user, OutputObject: &userInfoOutput{Username: user}}, nil
+	return step_utils.CreateCommandOutput(user, user, ""), nil
 }
 
 // build the process owner command
