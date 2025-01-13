@@ -10,6 +10,9 @@ server:
 application:
   type: "package"
   name: "apache2"
+  start_command: "apachectl -D FOREGROUND"
+  extraction_paths:
+    - "/var/www/html/"
 
 configuration:
   temporary_path: "tmp"

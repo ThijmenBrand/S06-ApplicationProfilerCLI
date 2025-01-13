@@ -14,7 +14,7 @@ import (
 )
 
 type extractStepFormat struct {
-	Paths  []string
+	Paths  []any
 	Output string
 }
 
@@ -42,7 +42,23 @@ func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.Sud
 	}
 
 	// log paths currently being extracted
-	pathList := extractStepArgs.Paths
+	var pathList []string
+	for _, path := range extractStepArgs.Paths {
+		//if path is a string, try to split it by newlines, if it is a list, append its items to the pathlist, all other types are not supported and will throw an eror
+		switch ptype := path.(type) {
+		case string:
+			pathList = append(pathList, strings.Split(ptype, "\n")...)
+		case []any:
+			for _, p := range ptype {
+				pathList = append(pathList, p.(string))
+			}
+		default:
+			log.WithFields(log.Fields{
+				"path": ptype,
+			}).Warnln("skipping. unsupported path type.")
+		}
+	}
+
 	log.Debug("Extracting paths: ", pathList)
 
 	skippedPaths, destPathList := startFileExtraction(sftpClient, pathList, tempDir)

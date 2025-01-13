@@ -2,6 +2,7 @@ package builtin
 
 import (
 	"fmt"
+	"strings"
 
 	"sue.com/application-profiler/connectionmodule"
 	step_utils "sue.com/application-profiler/steprunner/steps/utils"
@@ -30,7 +31,7 @@ func ExecuteGetOsVersionCommand(args map[string]interface{}, sudoClient connecti
 	}
 
 	return step_utils.CreateCommandOutput(fmt.Sprintf("%s %s", osName, osVersion), getOsVersionOutput{
-		Name:    osName,
+		Name:    strings.ToLower(osName),
 		Version: osVersion,
 	}, ""), nil
 }
