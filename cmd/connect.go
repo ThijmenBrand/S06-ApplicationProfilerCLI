@@ -27,7 +27,7 @@ var connectCmd = &cobra.Command{
 Alternatively you can use --ip/-ip, --port/-port, --user/-u to connect.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		sudoClient := connectionmodule.Connect(username, serverIP, passwordFlag, privateKeyPath, privateKeyPhrase)
-		steprunner.ParseSteps(sudoClient)
+		steprunner.ParseSteps(sudoClient, "minecraft.config.yaml")
 
 		defer connectionmodule.CloseConnection(sudoClient.Client)
 	},
@@ -56,9 +56,9 @@ func init() {
 
 func parseConfig() {
 	//config file for viper
-	viper.SetConfigName("config") // Config file name without extension
-	viper.SetConfigType("yaml")   // Config file type
-	viper.AddConfigPath(".")      // Path to look for the config file (current directory)
+	viper.SetConfigName("minecraft.config") // Config file name without extension
+	viper.SetConfigType("yaml")             // Config file type
+	viper.AddConfigPath(".")                // Path to look for the config file (current directory)
 
 	//read config file
 	if err := viper.ReadInConfig(); err != nil {

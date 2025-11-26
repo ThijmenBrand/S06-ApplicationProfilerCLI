@@ -7,9 +7,8 @@ import (
 	"sue.com/application-profiler/configurationmodule"
 	"sue.com/application-profiler/connectionmodule"
 	"sue.com/application-profiler/steprunner/steps/builtin/docker/layers"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 	"sue.com/application-profiler/utils"
-
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
 )
 
 type constructDockerfileParams struct {
@@ -22,8 +21,8 @@ type determineLanguageOutput struct {
 	NumLayers int
 }
 
-func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, parameters, ok := utils.ParseStepArguments[constructDockerfileParams](args)
+func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, parameters, ok := step_utils.ParseStepArguments[constructDockerfileParams](args)
 	if !ok {
 		return cmdOutput, nil
 	}
@@ -31,15 +30,26 @@ func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmo
 	// load the docker file template
 	imageConfig, err := configurationmodule.LoadDockerfileTemplate(parameters.Language)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not load dockerfile template for %s", parameters.Language)
+		return step_utils.GetEmptyCommandOutput(), fmt.Errorf("could not load dockerfile template for %s", parameters.Language)
 	}
 
 	// delete existing Dockerfile to be overwitten
 	utils.DeleteFile(parameters.Output + "/Dockerfile")
 
 	// Build the dockerfile
+	layerCount := buildDockerfileLayers(imageConfig.Layers, config, parameters.Output)
+
+	// construct the failure message if any warn or fails occured
+	failureMessage := constructFailureMessage(layerCount, len(imageConfig.Layers))
+
+	return step_utils.CreateCommandOutput(fmt.Sprint(layerCount)+" from "+fmt.Sprint(len(imageConfig.Layers))+" layers built", &determineLanguageOutput{
+		NumLayers: layerCount,
+	}, failureMessage), nil
+}
+
+func buildDockerfileLayers(layersConfig []map[string]map[string]interface{}, config map[string]interface{}, outputPath string) int {
 	layerCount := 0
-	for _, layerConfig := range imageConfig.Layers {
+	for _, layerConfig := range layersConfig {
 		for name, args := range layerConfig {
 
 			// check if said layer function is defined in the layer config
@@ -66,25 +76,19 @@ func BuildDockerfileCommand(args map[string]interface{}, sudoClient connectionmo
 			}
 
 			// Write built layer into the Dockerfile file
-			utils.WriteToFile(parameters.Output+"/Dockerfile", layer.Layer)
+			utils.WriteToFile(outputPath+"/Dockerfile", layer.Layer)
 			layerCount++
 		}
 	}
+	return layerCount
+}
 
-	// construct the failure message if any warn or fails occured
-	failureMessage := ""
+func constructFailureMessage(layerCount, totalLayers int) string {
 	if layerCount == 0 {
-		failureMessage = "No layers built"
+		return "No layers built"
 	}
-	if layerCount != len(imageConfig.Layers) {
-		failureMessage = fmt.Sprintf("Only %d layers built", layerCount)
+	if layerCount != totalLayers {
+		return fmt.Sprintf("Only %d layers built", layerCount)
 	}
-
-	return &ct.CommandOutput{
-		RawOutput: fmt.Sprint(layerCount) + " from " + fmt.Sprint(len(imageConfig.Layers)) + " layers built",
-		OutputObject: &determineLanguageOutput{
-			NumLayers: layerCount,
-		},
-		FailureMessage: failureMessage,
-	}, nil
+	return ""
 }

@@ -27,10 +27,12 @@ func BuildSummary(output []*StepOutput) {
 
 	// declare the rows for the table
 	for index, step := range output {
+		printString := cutString(strings.TrimSpace(step.Output.RawOutput), 20)
+
 		if !isDebug {
-			tbl.AddRow(index+1, step.StepName, strings.TrimSpace(step.Output.RawOutput), formatByStatus(step.Output.FailureMessage, step.StepStatus, true))
+			tbl.AddRow(index+1, step.StepName, printString, formatByStatus(step.Output.FailureMessage, step.StepStatus, true))
 		} else {
-			tbl.AddRow(index+1, step.StepName, step.StepType, strings.TrimSpace(step.Output.RawOutput), formatByStatus(step.Output.FailureMessage, step.StepStatus, true))
+			tbl.AddRow(index+1, step.StepName, step.StepType, printString, formatByStatus(step.Output.FailureMessage, step.StepStatus, true))
 		}
 	}
 
@@ -69,4 +71,11 @@ func formatByStatus(text string, status RunStatus, addIcon bool) string {
 		printer := color.New(color.FgHiRed).SprintfFunc()
 		return printer(icon + text)
 	}
+}
+
+func cutString(str string, length int) string {
+	if len(str) > length {
+		return str[:length] + "..."
+	}
+	return str
 }

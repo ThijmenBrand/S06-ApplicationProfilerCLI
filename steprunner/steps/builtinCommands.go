@@ -7,10 +7,10 @@ import (
 	"sue.com/application-profiler/steprunner/steps/builtin"
 	"sue.com/application-profiler/steprunner/steps/builtin/docker"
 	"sue.com/application-profiler/steprunner/steps/builtin/extract"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 )
 
-type StepFunc func(map[string]interface{}, connectionmodule.SudoClient, map[string]interface{}) (*ct.CommandOutput, error)
+type StepFunc func(map[string]interface{}, connectionmodule.SudoClient, map[string]interface{}) (*step_utils.CommandOutput, error)
 
 // aet builtin commands 'paths' as const to abbreviate
 const (
@@ -26,6 +26,7 @@ const (
 	PortScanCommand          = "builtin.steps.portscan"
 	PidScanCommand           = "builtin.steps.pidscan"
 	ConstructDockferfile     = "builtin.steps.dockerfile"
+	OsVersionCommand         = "builtin.steps.os_version"
 )
 
 // associate builtin commands 'paths' with their respective modules/functions
@@ -42,6 +43,7 @@ var NameCommandMap = map[string]StepFunc{
 	PidScanCommand:           builtin.ExecuteGetPidCommand,
 	PortScanCommand:          builtin.ExecuteGetPortCommand,
 	ConstructDockferfile:     docker.BuildDockerfileCommand,
+	OsVersionCommand:         builtin.ExecuteGetOsVersionCommand,
 }
 
 func RunBuiltinCommand(stepName string, stepType string, vars map[string]interface{}, config map[string]interface{}, client connectionmodule.SudoClient) (*StepOutput, error) {

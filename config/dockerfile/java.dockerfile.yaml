@@ -14,10 +14,10 @@ layers:
                   username: "{{ output.builtin.steps.userinfo.username }}"
 
         - layers.workdir:
-                  directory: "{{ application.app_path }}"
+                  directory: "{{ application.executable_path }}"
 
         - layers.copy:
-                  from: "{{ configuration.temporary_path }}/{{ application.app_path }}"
+                  from: "{{ configuration.temporary_path }}/{{ application.executable_path }}"
                   to: "."
                   owner: "{{ output.builtin.steps.userinfo.username }}"
 

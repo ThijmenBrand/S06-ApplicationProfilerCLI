@@ -1,0 +1,33 @@
+---
+os: ubnutu
+
+steps:
+  - name: "get os release"
+    builtin.steps.os_version:
+
+  - name: "Get package configuration"
+    builtin.steps.cat:
+      file: "/var/lib/dpkg/info/{{ application.name }}.conffiles"
+    out: conffiles
+
+  - name: "Run check for package"
+    builtin.steps.runcheck:
+      startupCommand: "{{ application.name }}"
+    out: PID
+    failOnError: true
+
+  - name: "Get port information"
+    builtin.steps.portscan:
+      pid: "{{ PID }}"
+
+  - name: "Extract Files"
+    builtin.steps.extract:
+      paths:
+        - "{{ application.extraction_paths }}"
+        - "{{ conffiles }}"
+      output: "{{ configuration.temporary_path }}"
+
+  - name: "Build dockerfile"
+    builtin.steps.dockerfile:
+      language: "{{ application.type }}"
+      output: "{{ configuration.outpath }}"

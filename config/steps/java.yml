@@ -34,7 +34,7 @@ steps:
 
   - name: "Extract Files"
     builtin.steps.extract:
-      paths: "{{ application.app_path }}"
+      paths: "{{ application.extraction_paths }}"
       output: "{{ configuration.temporary_path }}"
 
   - name: "Build dockerfile"

@@ -6,20 +6,15 @@ import (
 	"sue.com/application-profiler/commandbuilder"
 	"sue.com/application-profiler/configurationmodule"
 	"sue.com/application-profiler/connectionmodule"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
-	"sue.com/application-profiler/utils"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 )
 
 type pidStepFormat struct {
 	Language string `yaml:"language"`
 }
 
-type pidOutput struct {
-	Pid string
-}
-
-func ExecuteGetPidCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, pidArgs, ok := utils.ParseStepArguments[pidStepFormat](args)
+func ExecuteGetPidCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, pidArgs, ok := step_utils.ParseStepArguments[pidStepFormat](args)
 	if !ok {
 		return cmdOutput, nil
 	}
@@ -27,21 +22,16 @@ func ExecuteGetPidCommand(args map[string]interface{}, sudoClient connectionmodu
 	// get the preconfigured language config. fails if not supported/available
 	languageConfig, err := configurationmodule.GetLanguageConfig(pidArgs.Language)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", pidArgs.Language)
+		return step_utils.GetEmptyCommandOutput(), fmt.Errorf("could not get language config for %s", pidArgs.Language)
 	}
 
 	command := BuildScanCommand(languageConfig)
 	output, err := sudoClient.RunCommand(command)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 
-	return &ct.CommandOutput{
-		RawOutput: output,
-		OutputObject: &pidOutput{
-			Pid: output,
-		},
-	}, nil
+	return step_utils.CreateCommandOutput(output, output, ""), nil
 }
 
 // build the pid scanner command

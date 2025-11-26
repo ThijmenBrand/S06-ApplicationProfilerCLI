@@ -6,20 +6,15 @@ import (
 
 	"sue.com/application-profiler/commandbuilder"
 	"sue.com/application-profiler/connectionmodule"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
-	"sue.com/application-profiler/utils"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 )
 
 type runCheckStepFormat struct {
 	StartupCommand string `yaml:"startupCommand"`
 }
 
-type runCheckOutput struct {
-	Pid string
-}
-
-func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, runCheckargs, ok := utils.ParseStepArguments[runCheckStepFormat](args)
+func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, runCheckargs, ok := step_utils.ParseStepArguments[runCheckStepFormat](args)
 	if !ok {
 		return cmdOutput, nil
 	}
@@ -28,24 +23,19 @@ func ExecuteRunCheckCommand(args map[string]interface{}, sudoClient connectionmo
 	process, err := sudoClient.RunCommand(command)
 	// check if the ran command provides and output and no error
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 	if process == "" {
-		return ct.GetEmptyCommandOutput(), fmt.Errorf("process not found")
+		return step_utils.GetEmptyCommandOutput(), fmt.Errorf("process not found")
 	}
 
 	//get Pid from the command output
 	output, err := getPid(process)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 
-	return &ct.CommandOutput{
-		RawOutput: output,
-		OutputObject: &runCheckOutput{
-			Pid: output,
-		},
-	}, nil
+	return step_utils.CreateCommandOutput(process, output, ""), nil
 }
 
 // generates the run check command in bash

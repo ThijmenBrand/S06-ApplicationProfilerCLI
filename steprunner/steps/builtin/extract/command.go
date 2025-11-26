@@ -9,12 +9,12 @@ import (
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/connectionmodule"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 	"sue.com/application-profiler/utils"
 )
 
 type extractStepFormat struct {
-	Paths  string
+	Paths  []any
 	Output string
 }
 
@@ -22,8 +22,8 @@ type extractOutput struct {
 	DestinationPathList string
 }
 
-func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, extractStepArgs, ok := utils.ParseStepArguments[extractStepFormat](args)
+func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, extractStepArgs, ok := step_utils.ParseStepArguments[extractStepFormat](args)
 	if !ok {
 		return cmdOutput, nil
 	}
@@ -31,31 +31,43 @@ func ExecuteExtractStep(args map[string]interface{}, client connectionmodule.Sud
 	// Create SFTP client
 	sftpClient, err := connectionmodule.CreateRootSftpClient(&client)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 	defer sftpClient.Close()
 
 	// create temporary directory for extracted data to be stored
 	tempDir, err := createTempDir(*extractStepArgs)
 	if err != nil {
-		return ct.GetEmptyCommandOutput(), err
+		return step_utils.GetEmptyCommandOutput(), err
 	}
 
 	// log paths currently being extracted
-	pathList := strings.Split(extractStepArgs.Paths, "\n")
+	var pathList []string
+	for _, path := range extractStepArgs.Paths {
+		//if path is a string, try to split it by newlines, if it is a list, append its items to the pathlist, all other types are not supported and will throw an eror
+		switch ptype := path.(type) {
+		case string:
+			pathList = append(pathList, strings.Split(ptype, "\n")...)
+		case []any:
+			for _, p := range ptype {
+				pathList = append(pathList, p.(string))
+			}
+		default:
+			log.WithFields(log.Fields{
+				"path": ptype,
+			}).Warnln("skipping. unsupported path type.")
+		}
+	}
+
 	log.Debug("Extracting paths: ", pathList)
 
 	skippedPaths, destPathList := startFileExtraction(sftpClient, pathList, tempDir)
 
 	failureMessage := constructFailureMessage(skippedPaths)
 
-	return &ct.CommandOutput{
-		RawOutput: destPathList,
-		OutputObject: &extractOutput{
-			DestinationPathList: destPathList,
-		},
-		FailureMessage: failureMessage,
-	}, err
+	return step_utils.CreateCommandOutput(destPathList, &extractOutput{
+		DestinationPathList: destPathList,
+	}, failureMessage), nil
 }
 
 func startFileExtraction(sftpClient *sftp.Client, pathList []string, tempDir string) ([]string, string) {

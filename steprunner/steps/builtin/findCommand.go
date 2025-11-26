@@ -1,14 +1,13 @@
 package builtin
 
 import (
-	"fmt"
 	"strings"
 
 	log "github.com/sirupsen/logrus"
 
 	"sue.com/application-profiler/commandbuilder"
 	"sue.com/application-profiler/connectionmodule"
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
+	step_utils "sue.com/application-profiler/steprunner/steps/utils"
 	"sue.com/application-profiler/utils"
 )
 
@@ -21,21 +20,26 @@ type findStepFormat struct {
 	PostProcessFilter string
 }
 
-type findOutput struct {
-	PathList []string
-}
-
-func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*ct.CommandOutput, error) {
-	cmdOutput, findStepArgs, ok := utils.ParseStepArguments[findStepFormat](args)
+func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.SudoClient, config map[string]interface{}) (*step_utils.CommandOutput, error) {
+	cmdOutput, findStepArgs, ok := step_utils.ParseStepArguments[findStepFormat](args)
 	if !ok {
 		return cmdOutput, nil
 	}
 
-	combinedOutput := ""      // declare the output in string, as slice arent support for stepFunc
-	firstPassed := false      // debouncer
-	var failedToScan []string // paths or locations where scanning fails
+	combinedOutput, failedToScan := runFindCommands(findStepArgs, client)
+
+	combinedOutput = applyPostProcessFilter(combinedOutput, findStepArgs.PostProcessFilter)
+
+	failureMessage := generateFailureMessage(failedToScan)
+
+	return step_utils.CreateCommandOutput(combinedOutput, strings.Split(combinedOutput, "\n"), failureMessage), nil
+}
+
+func runFindCommands(findStepArgs *findStepFormat, client connectionmodule.SudoClient) (string, []string) {
+	combinedOutput := ""
+	firstPassed := false
+	var failedToScan []string
 	for _, location := range findStepArgs.ScanLocations {
-		// splits scan locations into seperate find commands due to issue when combined.
 		command := buildFindCommand(location, findStepArgs.ScanFlag, findStepArgs.ScanPattern, findStepArgs.PruneFinds, findStepArgs.TargetTypes)
 		output, err := client.RunCommand(command)
 		if err != nil {
@@ -44,7 +48,6 @@ func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.Sud
 			continue
 		}
 
-		// adds new line for every other new finds except for the first line.
 		if output != "" {
 			if !firstPassed {
 				firstPassed = true
@@ -54,37 +57,37 @@ func ExecuteFindCommand(args map[string]interface{}, client connectionmodule.Sud
 			combinedOutput += output
 		}
 	}
+	return combinedOutput, failedToScan
+}
 
-	// regex filtering to the output if needed
-	if findStepArgs.PostProcessFilter != "" {
-		rawOutputs := strings.Split(combinedOutput, "\n")
-		combinedOutput = ""
-		for _, row := range rawOutputs {
-			isMatch, err := utils.CheckRegexMatch(row, findStepArgs.PostProcessFilter)
-			if err != nil {
-				return ct.GetEmptyCommandOutput(), fmt.Errorf("failed process filter regex: %s", err.Error())
-			}
-			if isMatch {
-				combinedOutput += row + "\n"
-			}
+func applyPostProcessFilter(combinedOutput, postProcessFilter string) string {
+	if postProcessFilter == "" {
+		return combinedOutput
+	}
+
+	rawOutputs := strings.Split(combinedOutput, "\n")
+	combinedOutput = ""
+	for _, row := range rawOutputs {
+		isMatch, err := utils.CheckRegexMatch(row, postProcessFilter)
+		if err != nil {
+			log.Errorf("failed process filter regex: %s", err.Error())
+			return ""
+		}
+		if isMatch {
+			combinedOutput += row + "\n"
 		}
 	}
+	return combinedOutput
+}
 
-	// generate failure message is there is any locations that failed to be scanned
-	failureMessage := ""
-	if len(failedToScan) > 0 {
-		failureMessage = "failed to scan the following paths:\n - "
-		failureMessage += strings.Join(failedToScan, "\n - ")
-		failureMessage += "\n see logs for details."
+func generateFailureMessage(failedToScan []string) string {
+	if len(failedToScan) == 0 {
+		return ""
 	}
-
-	return &ct.CommandOutput{
-		RawOutput: combinedOutput,
-		OutputObject: &findOutput{
-			PathList: strings.Split(combinedOutput, "\n"),
-		},
-		FailureMessage: failureMessage,
-	}, nil
+	failureMessage := "failed to scan the following paths:\n - "
+	failureMessage += strings.Join(failedToScan, "\n - ")
+	failureMessage += "\n see logs for details."
+	return failureMessage
 }
 
 // builds the find command

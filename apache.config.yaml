@@ -1,0 +1,22 @@
+server:
+  ip: "192.168.64.6"
+  port: 22
+  user: "ubuntu"
+  privateKey: "~/.ssh/id_rsa"
+  password: ""
+  keyPhrase: ""
+  timeout: 30
+
+application:
+  type: "package"
+  name: "apache2"
+  start_command: "apachectl -D FOREGROUND"
+  extraction_paths:
+    - "/var/www/html/"
+
+configuration:
+  temporary_path: "tmp"
+  outpath: "."
+
+env:
+  password: "VM_PASSWORD"

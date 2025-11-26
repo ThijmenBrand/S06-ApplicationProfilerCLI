@@ -1,8 +1,6 @@
 package steps
 
-import (
-	ct "sue.com/application-profiler/steprunner/steps/commandtypes"
-)
+import step_utils "sue.com/application-profiler/steprunner/steps/utils"
 
 type RunStatus int
 
@@ -17,7 +15,7 @@ type StepOutput struct {
 	StepName   string
 	StepType   string
 	StepStatus RunStatus
-	Output     ct.CommandOutput
+	Output     step_utils.CommandOutput
 }
 
 type StepFile struct {
